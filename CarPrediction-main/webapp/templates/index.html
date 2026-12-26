@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="lime">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoValuate — Editorial Valuation Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- Zero-blur, zero-network, ultra-low-power flat shell -->
+
+  <!-- ===================================================================
+       VIEW 1: LOGIN INTERFACE (GTA Triptych + Luminescent Editorial)
+       =================================================================== -->
+  <section id="view-login" class="screen login-screen hidden" aria-label="Sign in">
+    <div class="poster-frame">
+      <!-- Top Editorial Metadata Bar -->
+      <div class="meta-bar">
+        <div class="meta-cell">
+          <span class="meta-k">SYSTEM //</span>
+          <strong class="meta-v">AUTOVALUATE V2</strong>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">MODEL //</span>
+          <strong class="meta-v" id="login-stat-r2">96.1% R²</strong>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">INDEX //</span>
+          <strong class="meta-v"><span id="login-stat-records">301</span> LISTINGS · <span id="login-stat-models">98</span> MODELS</strong>
+        </div>
+        <div class="meta-cell meta-swatches">
+          <span class="meta-k">ACCENT //</span>
+          <div class="swatch-strip" role="group" aria-label="Accent color">
+            <button type="button" class="swatch lime active" data-accent-pick="lime" title="Acid Lime"></button>
+            <button type="button" class="swatch teal" data-accent-pick="teal" title="Hyper Teal"></button>
+            <button type="button" class="swatch rose" data-accent-pick="rose" title="Editorial Rose"></button>
+            <button type="button" class="swatch amber" data-accent-pick="amber" title="Solar Amber"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Giant Display Title -->
+      <div class="poster-masthead">
+        <h1 class="mega-title">
+          AUTO<span class="accent-text">VALUATE</span>
+          <span class="script-tag">Resale Studio</span>
+        </h1>
+      </div>
+
+      <!-- Main Split: GTA-style 3-Panel Triptych + Clean Login Form -->
+      <div class="login-grid">
+        <div class="triptych-col">
+          <div class="triptych" aria-hidden="true">
+            <div class="tri-panel tri-1">
+              <span class="tri-num">01</span>
+              <div class="tri-art">
+                <svg viewBox="0 0 120 68" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+                  <path d="M10 48L14 33L28 31L40 16H82L96 30L109 33L112 48Z"/>
+                  <path d="M41 19V31M64 19V31M82 19L91 30"/>
+                  <circle cx="32" cy="49" r="9.5" fill="#121417"/>
+                  <circle cx="88" cy="49" r="9.5" fill="#121417"/>
+                </svg>
+              </div>
+              <div class="tri-caption">
+                <strong>SUV / MUV</strong>
+                <span>UTILITY</span>
+              </div>
+            </div>
+
+            <div class="tri-panel tri-2">
+              <span class="tri-num">02</span>
+              <div class="tri-art">
+                <svg viewBox="0 0 120 68" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+                  <path d="M8 48L12 36L28 33L44 19H76L91 33L112 36L113 48Z"/>
+                  <path d="M58 21V33"/>
+                  <circle cx="31" cy="49" r="9.5" fill="#121417"/>
+                  <circle cx="89" cy="49" r="9.5" fill="#121417"/>
+                </svg>
+              </div>
+              <div class="tri-caption">
+                <strong>SEDAN</strong>
+                <span>TOURING</span>
+              </div>
+            </div>
+
+            <div class="tri-panel tri-3">
+              <span class="tri-num">03</span>
+              <div class="tri-art">
+                <svg viewBox="0 0 120 68" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="28" cy="47" r="12.5" fill="#121417"/>
+                  <circle cx="92" cy="47" r="12.5" fill="#121417"/>
+                  <path d="M28 47L48 26H71L83 34L92 47"/>
+                  <path d="M71 26L78 16H88"/>
+                  <path d="M40 47H66L74 33"/>
+                </svg>
+              </div>
+              <div class="tri-caption">
+                <strong>2-WHEELER</strong>
+                <span>STREET</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="triptych-strip">
+            <div><strong>ZERO-BLUR</strong><span>LOW POWER UI</span></div>
+            <div><strong>RANDOM FOREST</strong><span>50 TREES</span></div>
+            <div><strong>GUIDED MENU</strong><span>4-STEP FLOW</span></div>
+          </div>
+
+          <div class="poster-copy">
+            <p>
+              Built for instant speed and clean readability. Share your details to unlock the guided vehicle menu, live Random Forest pricing, dataset catalog, and model telemetry.
+            </p>
+          </div>
+        </div>
+
+        <!-- Clean Flat Login Card (Lamborghini contrast style) -->
+        <div class="login-card specimen-card">
+          <div class="card-kicker-row">
+            <span class="mono-tag">ACCESS // SIGN IN</span>
+            <span class="mono-tag soft">LOCAL SESSION</span>
+          </div>
+          <h2>Enter your details</h2>
+          <p class="card-lead">Personalize your session and view the welcome dashboard every time you log in.</p>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-name">Full Name <span class="req">*</span></label>
+              <input type="text" id="login-name" name="name" placeholder="e.g. Aarav Verma" autocomplete="name" required>
+            </div>
+
+            <div class="form-group">
+              <label for="login-email">Email Address <span class="req">*</span></label>
+              <input type="email" id="login-email" name="email" placeholder="e.g. aarav@example.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="login-phone">Phone Number</label>
+                <input type="tel" id="login-phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel">
+              </div>
+              <div class="form-group">
+                <label for="login-city">City / Location</label>
+                <input type="text" id="login-city" name="city" placeholder="Noida, Delhi" autocomplete="address-level2">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Purpose</label>
+              <div class="purpose-grid" id="purpose-options">
+                <button type="button" class="purpose-pill active" data-value="Buying a Car">Buying a Car</button>
+                <button type="button" class="purpose-pill" data-value="Selling a Car">Selling a Car</button>
+                <button type="button" class="purpose-pill" data-value="Price Research">Price Research</button>
+                <button type="button" class="purpose-pill" data-value="Project Review">Project Review</button>
+              </div>
+              <input type="hidden" id="login-purpose" name="purpose" value="Buying a Car">
+            </div>
+
+            <div id="login-error" class="inline-error hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-accent btn-full btn-lg" id="login-submit-btn">
+              <span>Enter Valuation Hub</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- GTA-style bottom credits bar -->
+      <div class="poster-credits">
+        <span class="credit-badge dark">ECO-LIGHT</span>
+        <span class="credit-badge accent">ML</span>
+        <span class="credit-text">USED CAR PRICE PREDICTION SYSTEM · LED BY ROHIT KUMAR (2500460100151)</span>
+        <span class="credit-right">FLASK · SKLEARN · PANDAS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       VIEW 2: WELCOME INTERFACE (SHOWN EVERY TIME USER LOGS IN)
+       =================================================================== -->
+  <section id="view-welcome" class="screen welcome-screen hidden" aria-label="Welcome">
+    <div class="poster-frame welcome-frame">
+      <div class="meta-bar">
+        <div class="meta-cell">
+          <span class="meta-k">STATUS //</span>
+          <strong class="meta-v accent-text">SESSION ACTIVE</strong>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-k">TIME //</span>
+          <strong class="meta-v" id="welcome-time">—</strong>
+        </div>
+        <div class="meta-cell meta-swatches">
+          <span class="meta-k">THEME //</span>
+          <div class="swatch-strip">
+            <button type="button" class="swatch lime" data-accent-pick="lime" title="Acid Lime"></button>
+            <button type="button" class="swatch teal" data-accent-pick="teal" title="Hyper Teal"></button>
+            <button type="button" class="swatch rose" data-accent-pick="rose" title="Editorial Rose"></button>
+            <button type="button" class="swatch amber" data-accent-pick="amber" title="Solar Amber"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-top">
+        <div class="welcome-avatar" id="welcome-avatar">U</div>
+        <div class="welcome-headline">
+          <span class="mono-tag accent-bg" id="welcome-kicker">WELCOME</span>
+          <h1 class="mega-sub" id="welcome-title">Hello, User!</h1>
+          <p class="welcome-desc">
+            Your lightweight editorial workspace is ready. Instead of starting with raw fields, jump into a curated menu built around how you want to evaluate vehicles.
+          </p>
+        </div>
+      </div>
+
+      <!-- Hairline User Details Strip (Lamborghini style) -->
+      <div class="spec-strip dark-strip" id="welcome-user-chips"></div>
+
+      <!-- Stats Bar on Stark White Contrast Card -->
+      <div class="specimen-card welcome-stats-bar">
+        <div class="spec-cell">
+          <span>DATASET</span>
+          <strong id="welcome-stat-records">301</strong>
+          <small>Verified Listings</small>
+        </div>
+        <div class="spec-cell">
+          <span>COVERAGE</span>
+          <strong id="welcome-stat-models">98</strong>
+          <small>Unique Models</small>
+        </div>
+        <div class="spec-cell">
+          <span>ACCURACY (R²)</span>
+          <strong id="welcome-stat-r2">96.1%</strong>
+          <small>Random Forest</small>
+        </div>
+        <div class="spec-cell">
+          <span>MODEL YEARS</span>
+          <strong id="welcome-stat-years">2003–2018</strong>
+          <small>Full Span</small>
+        </div>
+      </div>
+
+      <!-- Shortcut Cards -->
+      <div class="welcome-cards">
+        <button type="button" class="w-card" data-enter-tab="menu">
+          <span class="w-num">01</span>
+          <strong>Explore Main Menu</strong>
+          <span>Guided 4-step selector, quick form & catalog</span>
+          <span class="round-arrow">↗</span>
+        </button>
+        <button type="button" class="w-card" data-enter-tab="insights">
+          <span class="w-num">02</span>
+          <strong>Model Insights</strong>
+          <span>Real R², MAE, RMSE & feature weights</span>
+          <span class="round-arrow">↗</span>
+        </button>
+        <button type="button" class="w-card" data-enter-tab="about">
+          <span class="w-num">03</span>
+          <strong>About & Operators</strong>
+          <span>Meet the leader & 4 co-operators</span>
+          <span class="round-arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="welcome-cta">
+        <button type="button" id="welcome-enter-btn" class="btn btn-accent btn-lg">
+          <span>Continue to Main Menu</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <button type="button" id="welcome-logout-btn" class="btn btn-outline-light">Switch User</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       VIEW 3: MAIN APPLICATION SHELL (Luminescent Pill-Cutout White Nav)
+       =================================================================== -->
+  <div id="view-app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="topbar-brand" data-nav="menu" aria-label="Home menu">
+          <span class="brand-box">AV</span>
+          <span class="brand-word">AUTOVALUATE</span>
+        </button>
+
+        <!-- Signature White Pill Navigation Bar -->
+        <nav class="pill-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-tab active" data-nav="menu">Menu</button>
+          <button type="button" class="nav-tab" data-nav="predict">Predict</button>
+          <button type="button" class="nav-tab" data-nav="catalog">Catalog</button>
+          <button type="button" class="nav-tab" data-nav="insights">Insights</button>
+          <button type="button" class="nav-tab" data-nav="about">About</button>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="swatch-strip compact" title="Switch accent color">
+            <button type="button" class="swatch lime" data-accent-pick="lime" aria-label="Lime accent"></button>
+            <button type="button" class="swatch teal" data-accent-pick="teal" aria-label="Teal accent"></button>
+            <button type="button" class="swatch rose" data-accent-pick="rose" aria-label="Rose accent"></button>
+            <button type="button" class="swatch amber" data-accent-pick="amber" aria-label="Amber accent"></button>
+          </div>
+          <button type="button" class="user-chip" id="user-chip-btn" title="Open welcome summary">
+            <span class="u-init" id="nav-user-initials">U</span>
+            <span class="u-text">
+              <strong id="nav-user-name">User</strong>
+              <small id="nav-user-city">India</small>
+            </span>
+          </button>
+          <button type="button" class="btn-logout" id="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- ---------------------------------------------------------------
+           TAB: MAIN MENU HUB (rRw Categories + Lamborghini Hero Card)
+           --------------------------------------------------------------- -->
+      <section id="tab-menu" class="tab-panel active">
+        <div class="hub-meta-row">
+          <span class="mono-tag" id="menu-greeting">WELCOME // PICK YOUR WORKFLOW</span>
+          <span class="mono-tag soft">ZERO-BLUR PERFORMANCE MODE</span>
+        </div>
+
+        <!-- Lamborghini-Inspired Stark White Hero Specimen Card -->
+        <div class="specimen-card showroom-hero">
+          <div class="showroom-stage">
+            <div class="watermark-text" aria-hidden="true">VALUATE</div>
+            <svg viewBox="0 0 560 190" class="showroom-svg" aria-hidden="true">
+              <ellipse cx="280" cy="156" rx="220" ry="12" fill="rgba(17,18,20,0.08)"/>
+              <!-- Crisp low-poly/editorial coupe silhouette -->
+              <path d="M58 142 L68 112 C76 92 98 84 128 80 L205 56 C235 46 278 44 328 48 L412 72 L478 86 C495 90 504 102 506 122 L508 142 Z" fill="#14161A"/>
+              <path d="M214 60 C244 51 286 50 326 54 L394 76 L205 78 Z" fill="var(--accent)" opacity="0.92"/>
+              <path d="M294 53 V78" stroke="#14161A" stroke-width="4"/>
+              <!-- Accent side stripe -->
+              <path d="M126 114 L448 108" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+              <!-- Lights -->
+              <path d="M482 99 L504 105" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <path d="M62 118 L86 114" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+              <!-- Wheels -->
+              <circle cx="155" cy="142" r="32" fill="#0D0E10" stroke="#2D3138" stroke-width="4"/>
+              <circle cx="155" cy="142" r="16" fill="none" stroke="var(--accent)" stroke-width="3.5"/>
+              <circle cx="155" cy="142" r="5" fill="#F4F5F7"/>
+              <circle cx="408" cy="142" r="32" fill="#0D0E10" stroke="#2D3138" stroke-width="4"/>
+              <circle cx="408" cy="142" r="16" fill="none" stroke="var(--accent)" stroke-width="3.5"/>
+              <circle cx="408" cy="142" r="5" fill="#F4F5F7"/>
+            </svg>
+          </div>
+          <div class="spec-strip light-strip">
+            <div class="spec-cell">
+              <span>ENGINE</span>
+              <strong>Random Forest</strong>
+              <small id="hub-estimators">50 Estimators</small>
+            </div>
+            <div class="spec-cell">
+              <span>ACCURACY (R²)</span>
+              <strong id="hub-r2">96.1%</strong>
+              <small>Verified Test Set</small>
+            </div>
+            <div class="spec-cell">
+              <span>AVG ERROR</span>
+              <strong id="hub-mae">MAE ±0.62L</strong>
+              <small>Mean Abs. Error</small>
+            </div>
+            <div class="spec-cell cta-cell">
+              <button type="button" class="btn btn-accent" data-action="start-guided">
+                <span>Start Guided Menu</span>
+                <span class="btn-arrow">→</span>
+              </button>
+              <button type="button" class="btn btn-dark-outline" data-action="start-quick">Quick Form</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- rRw-Inspired Vehicle Category Cards -->
+        <div class="section-head">
+          <h2>Vehicle Category</h2>
+          <p>Select a category to open the guided menu filtered to matching models.</p>
+        </div>
+        <div id="menu-category-strip" class="rrw-cat-grid"></div>
+
+        <!-- Editorial Project Menu Grid -->
+        <div class="section-head">
+          <h2>Project Menu</h2>
+          <p>Pick the workflow that fits you best — nothing forced straight into raw fields.</p>
+        </div>
+        <div class="editorial-menu-grid">
+          <button type="button" class="ed-card featured" data-action="start-guided">
+            <div class="ed-card-top">
+              <span class="ed-num">01</span>
+              <span class="mono-tag accent-bg">RECOMMENDED</span>
+            </div>
+            <h3>Guided Vehicle Selection</h3>
+            <p>Choose category → model with dataset defaults → mileage & owner specs → review & predict.</p>
+            <div class="ed-foot">
+              <span>Launch 4-step menu</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+
+          <button type="button" class="ed-card" data-action="start-quick">
+            <div class="ed-card-top">
+              <span class="ed-num">02</span>
+              <span class="mono-tag soft">FAST</span>
+            </div>
+            <h3>Quick Estimate Form</h3>
+            <p>Jump straight to all 8 vehicle parameters with instant auto-fill defaults when changing model.</p>
+            <div class="ed-foot">
+              <span>Open direct form</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+
+          <button type="button" class="ed-card" data-nav="catalog">
+            <div class="ed-card-top">
+              <span class="ed-num">03</span>
+              <span class="mono-tag soft">301 ROWS</span>
+            </div>
+            <h3>Browse Dataset Catalog</h3>
+            <p>Search, sort, and filter all real dataset entries and predict any vehicle in one click.</p>
+            <div class="ed-foot">
+              <span>Explore listings</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+
+          <button type="button" class="ed-card" data-nav="insights">
+            <div class="ed-card-top">
+              <span class="ed-num">04</span>
+              <span class="mono-tag soft">ANALYTICS</span>
+            </div>
+            <h3>Model Insights & Metrics</h3>
+            <p>Inspect real R², MAE, RMSE, MSE evaluation scores, feature weights & dataset breakdown.</p>
+            <div class="ed-foot">
+              <span>View telemetry</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+
+          <button type="button" class="ed-card" data-action="scroll-history">
+            <div class="ed-card-top">
+              <span class="ed-num">05</span>
+              <span class="mono-tag soft" id="menu-history-badge">0 Saved</span>
+            </div>
+            <h3>Recent Valuations</h3>
+            <p>Revisit predictions from this login session to compare prices and reload specs instantly.</p>
+            <div class="ed-foot">
+              <span>Session history</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+
+          <button type="button" class="ed-card" data-nav="about">
+            <div class="ed-card-top">
+              <span class="ed-num">06</span>
+              <span class="mono-tag soft">TEAM</span>
+            </div>
+            <h3>About & Operators</h3>
+            <p>View the ML pipeline architecture and meet the leader (operator) & 4 co-operators.</p>
+            <div class="ed-foot">
+              <span>Meet the team</span>
+              <span class="round-arrow">↗</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- rRw-Inspired Trending / Popular Models Showcase -->
+        <div class="section-head row">
+          <div>
+            <h2>Trending Vehicles</h2>
+            <p>Popular dataset models ready for one-click valuation.</p>
+          </div>
+          <button type="button" class="btn btn-pill-accent" data-nav="catalog">View all →</button>
+        </div>
+        <div id="trending-grid" class="trending-grid"></div>
+
+        <!-- Session History Panel -->
+        <div id="history-section" class="dark-panel history-panel">
+          <div class="history-head">
+            <div>
+              <h3>Recent Session Valuations</h3>
+              <p>Vehicles predicted during this login session.</p>
+            </div>
+            <button type="button" id="clear-history-btn" class="btn-outline-xs hidden">Clear History</button>
+          </div>
+          <div id="history-list" class="history-grid">
+            <p class="empty-note">No valuations yet — pick a category or launch the Guided Menu to see saved results here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           TAB: PREDICT (GUIDED MENU WIZARD + QUICK FORM + RESULT)
+           --------------------------------------------------------------- -->
+      <section id="tab-predict" class="tab-panel hidden">
+        <div class="predict-head">
+          <div>
+            <button type="button" class="back-link" data-nav="menu">← Back to Main Menu</button>
+            <h1 class="page-title">Predict Resale Price</h1>
+          </div>
+          <div class="mode-toggle" role="tablist">
+            <button type="button" class="mode-btn active" id="mode-guided-btn" data-mode="guided">Guided Menu</button>
+            <button type="button" class="mode-btn" id="mode-quick-btn" data-mode="quick">Quick Form</button>
+          </div>
+        </div>
+
+        <!-- GUIDED 4-STEP WIZARD -->
+        <div id="guided-wizard" class="dark-panel wizard-panel">
+          <div class="stepper">
+            <button type="button" class="step-item active" data-step="1">
+              <span class="step-num">01</span>
+              <span class="step-label">Category</span>
+            </button>
+            <span class="step-div"></span>
+            <button type="button" class="step-item" data-step="2">
+              <span class="step-num">02</span>
+              <span class="step-label">Model</span>
+            </button>
+            <span class="step-div"></span>
+            <button type="button" class="step-item" data-step="3">
+              <span class="step-num">03</span>
+              <span class="step-label">Specs</span>
+            </button>
+            <span class="step-div"></span>
+            <button type="button" class="step-item" data-step="4">
+              <span class="step-num">04</span>
+              <span class="step-label">Review</span>
+            </button>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="wizard-step-1" class="wizard-step">
+            <div class="step-header">
+              <h2>Select a vehicle category</h2>
+              <p>We will narrow the menu to models and defaults that fit best.</p>
+            </div>
+            <div id="wizard-categories" class="rrw-cat-grid"></div>
+            <div class="step-footer split">
+              <button type="button" class="btn btn-outline-light" id="show-all-models-btn">Browse All 98 Models</button>
+              <button type="button" class="btn btn-accent" id="step1-next-btn" disabled>Continue to Models →</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="wizard-step-2" class="wizard-step hidden">
+            <div class="step-header row">
+              <div>
+                <h2 id="step2-title">Select your vehicle model</h2>
+                <p>Click any showroom card to auto-load dataset defaults.</p>
+              </div>
+              <input type="text" id="model-search" class="flat-search" placeholder="Search model or brand...">
+            </div>
+            <div id="brand-filter-pills" class="pill-strip"></div>
+            <div id="wizard-models" class="models-grid"></div>
+            <div class="step-footer split">
+              <button type="button" class="btn btn-outline-light" data-goto="1">← Back to Category</button>
+              <button type="button" class="btn btn-accent" id="step2-next-btn" disabled>Configure Specs →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="wizard-step-3" class="wizard-step hidden">
+            <div class="step-header row">
+              <div>
+                <h2>Configure details & condition</h2>
+                <p>Pre-filled from <strong id="step3-model-label">the dataset</strong> — fine-tune below.</p>
+              </div>
+              <span class="mono-tag accent-bg" id="step3-cat-badge">Sedan</span>
+            </div>
+
+            <div class="specs-grid">
+              <div class="spec-box">
+                <label class="spec-label">Fuel Type</label>
+                <div id="spec-fuel-pills" class="option-pills"></div>
+              </div>
+              <div class="spec-box">
+                <label class="spec-label">Transmission</label>
+                <div id="spec-trans-pills" class="option-pills"></div>
+              </div>
+              <div class="spec-box">
+                <label class="spec-label">Seller Type</label>
+                <div id="spec-seller-pills" class="option-pills"></div>
+              </div>
+              <div class="spec-box">
+                <label class="spec-label">Previous Owners</label>
+                <div id="spec-owner-pills" class="option-pills"></div>
+              </div>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-box">
+                <div class="slider-top">
+                  <label for="spec-year">Manufacture Year</label>
+                  <input type="number" id="spec-year" class="num-mini">
+                </div>
+                <input type="range" id="spec-year-range" step="1">
+                <div class="slider-meta">
+                  <span id="spec-year-min">2003</span>
+                  <strong id="spec-age-hint">Age: 11 yrs</strong>
+                  <span id="spec-year-max">2018</span>
+                </div>
+              </div>
+
+              <div class="slider-box">
+                <div class="slider-top">
+                  <label for="spec-price">Showroom Price (₹ Lakhs)</label>
+                  <input type="number" id="spec-price" class="num-mini" step="0.01">
+                </div>
+                <input type="range" id="spec-price-range" step="0.01">
+                <div class="slider-meta">
+                  <span id="spec-price-min">₹0.32L</span>
+                  <strong id="spec-price-hint">Typical</strong>
+                  <span id="spec-price-max">₹92.6L</span>
+                </div>
+              </div>
+
+              <div class="slider-box">
+                <div class="slider-top">
+                  <label for="spec-kms">Kilometers Driven</label>
+                  <input type="number" id="spec-kms" class="num-mini wide" step="100">
+                </div>
+                <input type="range" id="spec-kms-range" step="1">
+                <div class="slider-meta">
+                  <span>500 km</span>
+                  <strong id="spec-kms-hint">Average</strong>
+                  <span id="spec-kms-max">2,50,000 km</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer split">
+              <button type="button" class="btn btn-outline-light" data-goto="2">← Change Model</button>
+              <button type="button" class="btn btn-accent" data-goto="4">Review & Confirm →</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="wizard-step-4" class="wizard-step hidden">
+            <div class="step-header">
+              <h2>Review your configuration</h2>
+              <p>Verify every spec before running the Random Forest valuation.</p>
+            </div>
+            <div id="review-summary-card" class="specimen-card review-card"></div>
+            <div class="step-footer split">
+              <button type="button" class="btn btn-outline-light" data-goto="3">← Edit Specs</button>
+              <button type="button" class="btn btn-accent btn-lg" id="wizard-predict-btn">
+                <span>Predict Selling Price</span>
+                <span class="btn-arrow">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK DIRECT FORM -->
+        <form id="quick-form" class="dark-panel wizard-panel hidden">
+          <div class="step-header row">
+            <div>
+              <h2>Quick Valuation Form</h2>
+              <p>Pick any model to auto-fill defaults, or enter custom numbers directly.</p>
+            </div>
+            <button type="button" class="btn-outline-xs" id="quick-switch-guided">Switch to Guided Menu</button>
+          </div>
+          <div id="quick-fields" class="field-grid"></div>
+          <div class="step-footer right">
+            <button type="submit" class="btn btn-accent btn-lg" id="quick-predict-btn">
+              <span>Predict Selling Price</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="error-box" class="inline-error hidden" role="alert"></div>
+
+        <!-- RESULT PANEL (Lamborghini Full-Width Specimen Sheet!) -->
+        <div id="result-panel" class="result-wrapper hidden">
+          <div class="specimen-card result-specimen">
+            <div class="result-stage">
+              <div class="watermark-text result-wm" id="res-watermark" aria-hidden="true">MODEL</div>
+              <div class="result-stage-content">
+                <div class="result-left-info">
+                  <span class="mono-tag accent-bg" id="res-category-brand">SEDAN · HONDA</span>
+                  <h2 id="res-car-name">Vehicle Name</h2>
+                  <p id="res-spec-line" class="res-spec-line"></p>
+                  <div id="res-dataset-compare" class="compare-pill hidden"></div>
+                </div>
+
+                <div class="result-price-block">
+                  <svg viewBox="0 0 220 120" class="mini-arc-svg" aria-hidden="true">
+                    <path d="M 20 105 A 90 90 0 0 1 200 105" fill="none" stroke="rgba(17,18,20,0.12)" stroke-width="14" stroke-linecap="butt"/>
+                    <path id="gauge-arc" d="M 20 105 A 90 90 0 0 1 200 105" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="butt" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                  </svg>
+                  <div class="odometer-read">
+                    <span class="odo-lbl">ESTIMATED SELLING PRICE</span>
+                    <div class="odo-val">
+                      <span class="odo-curr">₹</span>
+                      <span id="price-value">0.00</span>
+                      <span class="odo-unit">Lakhs</span>
+                    </div>
+                    <span class="odo-full" id="price-full-inr">₹ 0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fair Market Range Bar -->
+              <div class="res-range-bar">
+                <div class="res-range-top">
+                  <span>FAIR MARKET RANGE (TREE ENSEMBLE IQR)</span>
+                  <strong id="range-text">₹0 – ₹0L</strong>
+                </div>
+                <div class="range-track">
+                  <div class="range-fill"></div>
+                  <div class="range-pin" id="range-pin"></div>
+                </div>
+                <div class="range-labels">
+                  <span id="range-low">Low</span>
+                  <span id="range-mid">Estimate</span>
+                  <span id="range-high">High</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Signature Lamborghini 1px Hairline Spec Strip -->
+            <div class="spec-strip light-strip result-strip">
+              <div class="spec-cell">
+                <span>VALUE RETAINED</span>
+                <strong id="res-retention">0%</strong>
+              </div>
+              <div class="spec-cell">
+                <span>DEPRECIATION</span>
+                <strong id="res-depreciation">₹0L</strong>
+              </div>
+              <div class="spec-cell">
+                <span>VEHICLE AGE</span>
+                <strong id="res-age">0 yrs</strong>
+              </div>
+              <div class="spec-cell">
+                <span>AVG USAGE / YR</span>
+                <strong id="res-mileage-yr">0 km</strong>
+              </div>
+              <div class="spec-cell result-actions-cell">
+                <button type="button" class="btn btn-dark-outline" id="res-edit-btn">Edit Specs</button>
+                <button type="button" class="btn btn-accent" id="res-another-btn">+ New</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-bottom-split">
+            <div class="dark-panel res-sub">
+              <h3>Common Features</h3>
+              <ul id="features-list" class="features-grid"></ul>
+            </div>
+            <div class="dark-panel res-sub">
+              <h3>Where to Buy / Compare</h3>
+              <div id="marketplace-links" class="marketplace-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           TAB: DATASET CATALOG
+           --------------------------------------------------------------- -->
+      <section id="tab-catalog" class="tab-panel hidden">
+        <div class="predict-head">
+          <div>
+            <button type="button" class="back-link" data-nav="menu">← Back to Main Menu</button>
+            <h1 class="page-title">Dataset Catalog</h1>
+          </div>
+          <span class="mono-tag soft" id="catalog-count">301 entries</span>
+        </div>
+
+        <div class="catalog-toolbar dark-panel">
+          <input type="text" id="catalog-search" class="flat-search grow" placeholder="Search model or brand (Fortuner, Swift, City, Classic 350)...">
+          <select id="catalog-cat-filter" class="toolbar-select" aria-label="Filter by category">
+            <option value="ALL">All Categories</option>
+            <option value="SUV & MUV">SUVs & MUVs</option>
+            <option value="Sedan">Sedans</option>
+            <option value="Hatchback">Hatchbacks</option>
+            <option value="Two-Wheeler">Two-Wheelers</option>
+          </select>
+          <select id="catalog-fuel-filter" class="toolbar-select" aria-label="Filter by fuel">
+            <option value="ALL">All Fuels</option>
+            <option value="Petrol">Petrol</option>
+            <option value="Diesel">Diesel</option>
+            <option value="CNG">CNG</option>
+          </select>
+          <select id="catalog-sort" class="toolbar-select" aria-label="Sort listings">
+            <option value="price-desc">Price: High → Low</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="year-desc">Year: Newest First</option>
+            <option value="kms-asc">Kms: Lowest First</option>
+          </select>
+        </div>
+
+        <div class="dark-panel table-wrap">
+          <div class="table-scroll">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>Category</th>
+                  <th>Year</th>
+                  <th>Fuel / Trans</th>
+                  <th>Kms Driven</th>
+                  <th>Showroom</th>
+                  <th>Listed Price</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           TAB: MODEL INSIGHTS
+           --------------------------------------------------------------- -->
+      <section id="tab-insights" class="tab-panel hidden">
+        <div class="predict-head">
+          <div>
+            <button type="button" class="back-link" data-nav="menu">← Back to Main Menu</button>
+            <h1 class="page-title">Model Insights</h1>
+          </div>
+          <span class="mono-tag accent-bg" id="insights-model-badge">RandomForestRegressor</span>
+        </div>
+
+        <div class="specimen-card insights-kpi-strip" id="insights-metrics-grid"></div>
+
+        <div class="insights-grid">
+          <div class="dark-panel insight-box">
+            <h3>Feature Importance</h3>
+            <p class="box-sub">Contribution of each engineered feature in the trained Random Forest.</p>
+            <div id="feature-imp-bars" class="bar-list"></div>
+          </div>
+          <div class="dark-panel insight-box">
+            <h3>Dataset Composition</h3>
+            <p class="box-sub">Breakdown across category, fuel, transmission & seller type.</p>
+            <div id="dataset-distributions" class="dist-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           TAB: ABOUT & PROJECT TEAM (GTA Poster Credits + Showroom Cards)
+           --------------------------------------------------------------- -->
+      <section id="tab-about" class="tab-panel hidden">
+        <div class="predict-head">
+          <div>
+            <button type="button" class="back-link" data-nav="menu">← Back to Main Menu</button>
+            <h1 class="page-title">About & Operators</h1>
+          </div>
+          <span class="mono-tag soft">PROJECT TEAM</span>
+        </div>
+
+        <!-- Leader Spotlight (Stark White Specimen Card) -->
+        <div class="specimen-card leader-specimen">
+          <div class="leader-stage">
+            <div class="watermark-text leader-wm" aria-hidden="true">LEADER</div>
+            <div class="leader-content">
+              <div class="leader-avatar">RK</div>
+              <div>
+                <span class="mono-tag accent-bg">LEADER (OPERATOR)</span>
+                <h2>Rohit Kumar</h2>
+                <p class="leader-roll">ID / ROLL NO: <strong>2500460100151</strong></p>
+              </div>
+            </div>
+          </div>
+          <div class="spec-strip light-strip">
+            <div class="spec-cell">
+              <span>ROLE</span>
+              <strong>Lead Operator</strong>
+            </div>
+            <div class="spec-cell">
+              <span>PROJECT</span>
+              <strong>Used Car Price Prediction</strong>
+            </div>
+            <div class="spec-cell">
+              <span>MODEL</span>
+              <strong>Random Forest (96.1% R²)</strong>
+            </div>
+            <div class="spec-cell">
+              <span>CO-OPERATORS</span>
+              <strong>04 Members</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Co-Operators</h2>
+          <p>Team members collaborating on data, modeling, and system engineering.</p>
+        </div>
+
+        <div class="coop-grid">
+          <div class="dark-panel coop-card">
+            <span class="coop-num">01</span>
+            <div class="coop-avatar">RS</div>
+            <div class="coop-info">
+              <span class="mono-tag soft">CO-OPERATOR</span>
+              <h3>Rudraksha Sharma</h3>
+              <p>2500460100154</p>
+            </div>
+          </div>
+          <div class="dark-panel coop-card">
+            <span class="coop-num">02</span>
+            <div class="coop-avatar">RJ</div>
+            <div class="coop-info">
+              <span class="mono-tag soft">CO-OPERATOR</span>
+              <h3>Riya Jain</h3>
+              <p>2500460100148</p>
+            </div>
+          </div>
+          <div class="dark-panel coop-card">
+            <span class="coop-num">03</span>
+            <div class="coop-avatar">SG</div>
+            <div class="coop-info">
+              <span class="mono-tag soft">CO-OPERATOR</span>
+              <h3>Somil Gupta</h3>
+              <p>2500460100188</p>
+            </div>
+          </div>
+          <div class="dark-panel coop-card">
+            <span class="coop-num">04</span>
+            <div class="coop-avatar">YS</div>
+            <div class="coop-info">
+              <span class="mono-tag soft">CO-OPERATOR</span>
+              <h3>Yati Srivastava</h3>
+              <p>2500460100209</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="insights-grid about-bottom">
+          <div class="dark-panel insight-box">
+            <h3>ML Pipeline</h3>
+            <p class="box-sub">Modular workflow driven by <code>main.py</code>.</p>
+            <ol class="pipeline-list">
+              <li><span>01</span> Load & EDA (<code>load.py</code>, <code>EDA.py</code>)</li>
+              <li><span>02</span> Feature Engineering (<code>feature_eng.py</code>)</li>
+              <li><span>03</span> Encoding (<code>Encoding.py</code>)</li>
+              <li><span>04</span> Train-Test Split (<code>split.py</code>)</li>
+              <li><span>05</span> Random Forest & GridSearchCV (<code>model.py</code>, <code>tuning.py</code>)</li>
+              <li><span>06</span> Evaluation & Feature Importance (<code>evaluate.py</code>, <code>feature_imp.py</code>)</li>
+            </ol>
+          </div>
+          <div class="dark-panel insight-box">
+            <h3>Eco-Light Stack</h3>
+            <p class="box-sub">Engineered for minimal CPU/GPU draw and smooth 60fps performance.</p>
+            <div class="tech-pills">
+              <span>Python 3</span>
+              <span>Flask</span>
+              <span>scikit-learn</span>
+              <span>pandas</span>
+              <span>NumPy</span>
+              <span>joblib</span>
+              <span>Zero-Blur CSS</span>
+              <span>Inline Vector SVG</span>
+              <span>Offline Fonts</span>
+            </div>
+            <div class="eco-callout">
+              No heavy backdrop blurs, no background videos, no infinite GPU animations, and no external webfont downloads — ensuring fast startup and low battery consumption on any laptop or phone.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- GTA-inspired Footer Credits Bar -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="credit-badge dark">AV</span>
+          <span class="credit-badge accent">ML</span>
+          <span><strong>AUTOVALUATE</strong> — Used Car Price Prediction System</span>
+        </div>
+        <div class="footer-right">
+          <span>Leader: Rohit Kumar (2500460100151)</span>
+          <button type="button" class="footer-link" data-nav="about">All Operators →</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
