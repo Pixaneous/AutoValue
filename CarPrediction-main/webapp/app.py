@@ -10,6 +10,7 @@ Provides:
 """
 
 import os
+import re
 import secrets
 import urllib.parse
 import warnings
@@ -445,26 +446,33 @@ def api_session():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     payload = request.get_json(force=True) or {}
-    name = str(payload.get("name", "")).strip()
+    name = " ".join(str(payload.get("name", "")).strip().split())
     email = str(payload.get("email", "")).strip()
-    phone = str(payload.get("phone", "")).strip()
-    city = str(payload.get("city", "")).strip()
-    purpose = str(payload.get("purpose", "Price Research")).strip()
+    raw_phone = str(payload.get("phone", "")).strip()
+    phone_digits = re.sub(r"\D", "", raw_phone)
+    if len(phone_digits) == 12 and phone_digits.startswith("91"):
+        phone_digits = phone_digits[2:]
+    city = " ".join(str(payload.get("city", "")).strip().split())
+    purpose = str(payload.get("purpose", "Buying a Car")).strip()
 
-    if len(name) < 2:
-        return jsonify({"error": "Please enter your full name (at least 2 characters)."}), 400
-    if not email or "@" not in email or "." not in email.split("@")[-1]:
+    if len(name) < 2 or len(name) > 50 or not re.match(r"^[A-Za-z][A-Za-z\s.'-]{1,49}$", name):
+        return jsonify({"error": "Please enter a valid full name (2–50 letters)."}), 400
+    if not re.match(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$", email):
         return jsonify({"error": "Please enter a valid email address."}), 400
+    if not re.match(r"^[6-9]\d{9}$", phone_digits):
+        return jsonify({"error": "Please enter a valid 10-digit Indian mobile number starting with 6–9."}), 400
 
+    formatted_phone = f"+91 {phone_digits[:5]} {phone_digits[5:]}"
     initials = "".join(part[0].upper() for part in name.split()[:2] if part) or "U"
     login_count = int(session.get("login_count", 0)) + 1
 
     user = {
         "name": name,
         "email": email,
-        "phone": phone,
+        "phone": formatted_phone,
+        "phone_digits": phone_digits,
         "city": city or "India",
-        "purpose": purpose or "Price Research",
+        "purpose": purpose or "Buying a Car",
         "initials": initials,
         "login_time": datetime.now().strftime("%d %b %Y, %I:%M %p"),
         "login_count": login_count,
@@ -671,6 +679,15 @@ def api_predict():
         seller = str(payload.get("Seller_Type", "Dealer")).strip().capitalize()
         transmission = str(payload.get("Transmission", "Manual")).strip().capitalize()
         owner = int(payload.get("Owner", 0))
+
+        if not (1995 <= year <= 2026):
+            return jsonify({"error": "Manufacture year must be between 1995 and 2026."}), 400
+        if not (0.1 <= present_price <= 200.0):
+            return jsonify({"error": "Showroom price must be between ₹0.10L and ₹200.0L."}), 400
+        if not (0 <= kms <= 2000000):
+            return jsonify({"error": "Kilometers driven must be between 0 and 20,00,000 km."}), 400
+        if not (0 <= owner <= 5):
+            return jsonify({"error": "Previous owners must be between 0 and 5."}), 400
 
         # Match Car_Name against encoder classes (including whitespace-insensitive fallback)
         known_classes = list(encoder.classes_)
