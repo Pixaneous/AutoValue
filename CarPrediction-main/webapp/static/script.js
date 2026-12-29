@@ -1,13 +1,13 @@
 /* =========================================================================
-   AutoValuate V2 — Low-Power Editorial Client Logic
-   Zero heavy loops, zero blur effects, instant accent theme switching.
+   AutoValuate — Open Storefront + Action-Triggered Login & Welcome
+   Inspired by Spinny / Cars24 / CarDekho / OLX
    ========================================================================= */
 
 const CATEGORY_ICONS = {
-  "SUV & MUV": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 34L11 23L22 21L32 10H64L75 20L86 23L88 34Z"/><path d="M33 13V21M52 13V21M64 13L72 20"/><circle cx="26" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="26" cy="35" r="3" fill="#fff" stroke="none"/><circle cx="71" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="71" cy="35" r="3" fill="#fff" stroke="none"/></svg>`,
-  "Sedan": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 34L9 26L23 23L35 12H60L72 23L88 26L90 34Z"/><path d="M47 14V23"/><circle cx="25" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="25" cy="35" r="3" fill="#fff" stroke="none"/><circle cx="72" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="72" cy="35" r="3" fill="#fff" stroke="none"/></svg>`,
-  "Hatchback": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M14 34L16 17L26 12H55L69 22L83 25L84 34Z"/><path d="M42 13V23"/><circle cx="29" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="29" cy="35" r="3" fill="#fff" stroke="none"/><circle cx="69" cy="35" r="7" fill="currentColor" stroke="none"/><circle cx="69" cy="35" r="3" fill="#fff" stroke="none"/></svg>`,
-  "Two-Wheeler": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="34" r="9"/><circle cx="73" cy="34" r="9"/><path d="M23 34L38 18H56L66 25L73 34"/><path d="M56 18L62 10H70"/><path d="M32 34H53L60 23"/></svg>`,
+  "SUV & MUV": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 34L11 23L22 21L32 10H64L75 20L86 23L88 34Z"/><path d="M33 13V21M52 13V21M64 13L72 20"/><circle cx="26" cy="35" r="7" fill="#fff"/><circle cx="71" cy="35" r="7" fill="#fff"/></svg>`,
+  "Sedan": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 34L9 26L23 23L35 12H60L72 23L88 26L90 34Z"/><path d="M47 14V23"/><circle cx="25" cy="35" r="7" fill="#fff"/><circle cx="72" cy="35" r="7" fill="#fff"/></svg>`,
+  "Hatchback": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M14 34L16 17L26 12H55L69 22L83 25L84 34Z"/><path d="M42 13V23"/><circle cx="29" cy="35" r="7" fill="#fff"/><circle cx="69" cy="35" r="7" fill="#fff"/></svg>`,
+  "Two-Wheeler": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="34" r="9"/><circle cx="73" cy="34" r="9"/><path d="M23 34L38 18H56L66 25L73 34"/><path d="M56 18L62 10H70"/><path d="M32 34H53L60 23"/></svg>`,
 };
 
 const state = {
@@ -16,12 +16,13 @@ const state = {
   options: null,
   insights: null,
   catalog: [],
-  activeTab: "menu",
+  activeTab: "home",
   predictMode: "guided",
   wizardStep: 1,
   selectedCategory: null,
   selectedBrand: "ALL",
   selectedModel: null,
+  pendingAction: null,
   spec: {
     Car_Name: "",
     Year: 2015,
@@ -48,31 +49,12 @@ function formatNumber(n) {
   return Number(n || 0).toLocaleString("en-IN");
 }
 
-function applyAccent(name) {
-  const allowed = ["lime", "teal", "rose", "amber"];
-  const accent = allowed.includes(name) ? name : "lime";
-  document.documentElement.setAttribute("data-accent", accent);
-  document.querySelectorAll("[data-accent-pick]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.accentPick === accent);
-  });
-  try {
-    localStorage.setItem("av_accent", accent);
-  } catch (_) {}
-}
-
-function showScreen(screenId) {
-  ["view-login", "view-welcome", "view-app"].forEach((id) => {
-    $(id).classList.toggle("hidden", id !== screenId);
-  });
-  window.scrollTo(0, 0);
-}
-
 function switchTab(tabName) {
   state.activeTab = tabName;
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.nav === tabName);
   });
-  ["menu", "predict", "catalog", "insights", "about"].forEach((t) => {
+  ["home", "predict", "catalog", "insights", "about"].forEach((t) => {
     const el = $(`tab-${t}`);
     if (el) el.classList.toggle("hidden", t !== tabName);
   });
@@ -95,8 +77,9 @@ async function fetchJSON(url, opts = {}) {
 async function loadOptions() {
   if (state.options) return state.options;
   state.options = await fetchJSON("/api/options");
-  hydrateDatasetStats();
-  renderMenuCategoryStrip();
+  hydrateStats();
+  renderHeroSelector();
+  renderHomeCategories();
   renderWizardCategories();
   renderTrendingGrid();
   renderQuickForm();
@@ -106,27 +89,25 @@ async function loadOptions() {
 async function loadInsights() {
   if (state.insights) return state.insights;
   state.insights = await fetchJSON("/api/insights");
-  hydrateDatasetStats();
+  hydrateStats();
   return state.insights;
 }
 
 async function loadCatalog() {
-  const tbody = $("catalog-tbody");
-  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:24px;">Loading catalog...</td></tr>`;
+  const grid = $("catalog-cards-grid");
+  grid.innerHTML = `<p style="color:var(--muted);">Loading vehicles...</p>`;
   try {
     const data = await fetchJSON("/api/catalog");
     state.catalog = data.items || [];
     renderCatalog();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--danger);padding:24px;">${escapeHtml(err.message)}</td></tr>`;
+    grid.innerHTML = `<p style="color:var(--danger);">${escapeHtml(err.message)}</p>`;
   }
 }
 
-function hydrateDatasetStats() {
+function hydrateStats() {
   if (state.options) {
     const o = state.options;
-    $("login-stat-records").textContent = o.total_records;
-    $("login-stat-models").textContent = o.unique_models;
     $("welcome-stat-records").textContent = o.total_records;
     $("welcome-stat-models").textContent = o.unique_models;
     $("welcome-stat-years").textContent = `${o.Year.min}–${o.Year.max}`;
@@ -134,19 +115,76 @@ function hydrateDatasetStats() {
   }
   if (state.insights) {
     const ins = state.insights;
-    const r2Pct = `${(ins.metrics["R2 Score"] * 100).toFixed(1)}%`;
-    $("login-stat-r2").textContent = `${r2Pct} R²`;
-    $("welcome-stat-r2").textContent = r2Pct;
-    $("hub-r2").textContent = r2Pct;
-    $("hub-mae").textContent = `MAE ±${ins.metrics["MAE"].toFixed(2)}L`;
-    $("hub-estimators").textContent = `${ins.n_estimators || 50} Estimators`;
+    $("welcome-stat-r2").textContent = `${(ins.metrics["R2 Score"] * 100).toFixed(1)}%`;
     $("insights-model-badge").textContent = `${ins.model_name} · ${ins.n_estimators} trees`;
   }
 }
 
 // -------------------------------------------------------------------------
-// Auth: Login / Welcome (every login) / Logout
+// Auth: Open-First, Action-Triggered Login & Welcome Modal
 // -------------------------------------------------------------------------
+function updateAuthHeader() {
+  const loggedIn = Boolean(state.user);
+  $("open-login-btn").classList.toggle("hidden", loggedIn);
+  $("auth-user-box").classList.toggle("hidden", !loggedIn);
+  if (loggedIn) {
+    $("nav-user-initials").textContent = state.user.initials || "U";
+    $("nav-user-name").textContent = state.user.name;
+    $("nav-user-city").textContent = state.user.city || "India";
+  }
+  renderHistory();
+}
+
+function openLoginModal(contextText, onSuccess = null) {
+  state.pendingAction = onSuccess;
+  $("login-context-msg").textContent =
+    contextText || "Sign in with your details to unlock your instant valuation report and save your checks.";
+  $("login-error").classList.add("hidden");
+  $("modal-login").classList.remove("hidden");
+  $("login-name").focus();
+}
+
+function closeLoginModal() {
+  $("modal-login").classList.add("hidden");
+}
+
+function showWelcomeModal() {
+  if (!state.user) return;
+  const firstName = state.user.name.split(" ")[0];
+  $("welcome-avatar").textContent = state.user.initials || "U";
+  $("welcome-kicker").textContent =
+    state.user.login_count > 1 ? "Welcome back" : "Signed in successfully";
+  $("welcome-title").textContent = `Welcome, ${firstName}!`;
+  $("welcome-time").textContent = `Signed in on ${state.user.login_time || "just now"}`;
+
+  const chips = [
+    ["Mobile", state.user.phone],
+    ["Email", state.user.email],
+    ["City", state.user.city || "India"],
+    ["Purpose", state.user.purpose],
+  ];
+  $("welcome-user-chips").innerHTML = chips
+    .map(([k, v]) => `<span class="welcome-chip"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</span>`)
+    .join("");
+
+  $("welcome-enter-btn").textContent = state.pendingAction
+    ? "View Fair Price Report →"
+    : "Continue to AutoValuate →";
+  $("modal-welcome").classList.remove("hidden");
+}
+
+async function dismissWelcomeModal() {
+  $("modal-welcome").classList.add("hidden");
+  try {
+    await fetchJSON("/api/welcome-dismiss", { method: "POST" });
+  } catch (_) {}
+  if (typeof state.pendingAction === "function") {
+    const fn = state.pendingAction;
+    state.pendingAction = null;
+    await fn();
+  }
+}
+
 function setupLogin() {
   const pills = document.querySelectorAll("#purpose-options .purpose-pill");
   pills.forEach((pill) => {
@@ -157,18 +195,51 @@ function setupLogin() {
     });
   });
 
+  // Strict 10-digit Indian mobile input mask & live feedback
+  const phoneInput = $("login-phone");
+  const phoneHint = $("phone-hint");
+  phoneInput.addEventListener("input", () => {
+    const digits = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    phoneInput.value = digits;
+    if (digits.length === 0) {
+      phoneHint.textContent = "10 digits starting with 6–9";
+      phoneHint.className = "field-hint";
+    } else if (/^[6-9]\d{9}$/.test(digits)) {
+      phoneHint.textContent = "✓ Valid 10-digit mobile number";
+      phoneHint.className = "field-hint ok";
+    } else {
+      phoneHint.textContent = `Enter 10 digits starting with 6–9 (${digits.length}/10)`;
+      phoneHint.className = "field-hint bad";
+    }
+  });
+
   $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errBox = $("login-error");
     errBox.classList.add("hidden");
 
-    const payload = {
-      name: $("login-name").value.trim(),
-      email: $("login-email").value.trim(),
-      phone: $("login-phone").value.trim(),
-      city: $("login-city").value.trim(),
-      purpose: $("login-purpose").value,
-    };
+    const name = $("login-name").value.trim().replace(/\s+/g, " ");
+    const email = $("login-email").value.trim();
+    const phone = $("login-phone").value.replace(/\D/g, "");
+    const city = $("login-city").value.trim();
+    const purpose = $("login-purpose").value;
+
+    if (!/^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(name)) {
+      errBox.textContent = "Please enter a valid full name (2–50 letters).";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      errBox.textContent = "Please enter a valid email address.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      errBox.textContent = "Please enter a valid 10-digit Indian mobile number starting with 6–9.";
+      errBox.classList.remove("hidden");
+      phoneInput.focus();
+      return;
+    }
 
     const btn = $("login-submit-btn");
     btn.disabled = true;
@@ -176,12 +247,13 @@ function setupLogin() {
       const data = await fetchJSON("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ name, email, phone, city, purpose }),
       });
       state.user = data.user;
       state.history = data.history || [];
-      renderUserUI();
-      showWelcomeScreen();
+      updateAuthHeader();
+      closeLoginModal();
+      showWelcomeModal();
     } catch (err) {
       errBox.textContent = err.message;
       errBox.classList.remove("hidden");
@@ -191,69 +263,55 @@ function setupLogin() {
   });
 }
 
-function renderUserUI() {
-  if (!state.user) return;
-  const firstName = state.user.name.split(" ")[0].toUpperCase();
-  $("nav-user-initials").textContent = state.user.initials || "U";
-  $("nav-user-name").textContent = state.user.name;
-  $("nav-user-city").textContent = state.user.city || "India";
-  $("menu-greeting").textContent = `WELCOME, ${firstName} // PICK YOUR WORKFLOW`;
-  renderHistory();
-}
-
-function showWelcomeScreen() {
-  if (!state.user) return;
-  const firstName = state.user.name.split(" ")[0];
-  $("welcome-avatar").textContent = state.user.initials || "U";
-  $("welcome-kicker").textContent = state.user.login_count > 1 ? "WELCOME BACK" : "WELCOME";
-  $("welcome-title").textContent = `Hello, ${firstName}!`;
-  $("welcome-time").textContent = state.user.login_time || "NOW";
-
-  const cells = [
-    ["EMAIL", state.user.email],
-    ["PURPOSE", state.user.purpose],
-    ["LOCATION", state.user.city || "India"],
-    ["PHONE", state.user.phone || "Not shared"],
-  ];
-  $("welcome-user-chips").innerHTML = cells
-    .map(
-      ([k, v]) => `
-      <div class="spec-cell">
-        <span>${escapeHtml(k)}</span>
-        <strong style="font-size:0.96rem;word-break:break-word;">${escapeHtml(v)}</strong>
-      </div>`
-    )
-    .join("");
-
-  showScreen("view-welcome");
-}
-
-async function enterApp(targetTab = "menu") {
-  try {
-    await fetchJSON("/api/welcome-dismiss", { method: "POST" });
-  } catch (_) {}
-  showScreen("view-app");
-  switchTab(targetTab);
-}
-
 async function handleLogout() {
   try {
     await fetchJSON("/api/logout", { method: "POST" });
   } catch (_) {}
   state.user = null;
   state.history = [];
+  state.pendingAction = null;
+  $("modal-welcome").classList.add("hidden");
   $("login-form").reset();
-  document.querySelectorAll("#purpose-options .purpose-pill").forEach((p, idx) => {
-    p.classList.toggle("active", idx === 0);
+  $("phone-hint").textContent = "10 digits starting with 6–9";
+  $("phone-hint").className = "field-hint";
+  document.querySelectorAll("#purpose-options .purpose-pill").forEach((p, i) => {
+    p.classList.toggle("active", i === 0);
   });
   $("login-purpose").value = "Buying a Car";
-  $("result-panel").classList.add("hidden");
-  showScreen("view-login");
+  updateAuthHeader();
 }
 
 // -------------------------------------------------------------------------
-// Menu Hub: rRw Categories + Trending Vehicles + History
+// Home Storefront Widgets
 // -------------------------------------------------------------------------
+function renderHeroSelector() {
+  if (!state.options) return;
+  const catSel = $("hero-cat-select");
+  const modSel = $("hero-model-select");
+
+  const populateModels = () => {
+    const cat = catSel.value;
+    const list = (state.options.models_meta || []).filter(
+      (m) => cat === "ALL" || m.category === cat
+    );
+    modSel.innerHTML = list
+      .map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.brand)} ${escapeHtml(m.display_name)}</option>`)
+      .join("");
+  };
+
+  catSel.addEventListener("change", populateModels);
+  populateModels();
+
+  $("hero-quick-go").addEventListener("click", () => {
+    const meta = state.options.models_meta.find((m) => m.name === modSel.value);
+    if (!meta) return;
+    selectModelDefaults(meta);
+    switchTab("predict");
+    setPredictMode("guided");
+    goToStep(3);
+  });
+}
+
 function renderCategoryCards(containerId, onClick) {
   if (!state.options) return;
   const el = $(containerId);
@@ -261,17 +319,10 @@ function renderCategoryCards(containerId, onClick) {
     .map(
       (cat) => `
       <button type="button" class="cat-card ${state.selectedCategory === cat.id && containerId === "wizard-categories" ? "selected" : ""}" data-cat="${escapeHtml(cat.id)}">
-        <div class="cat-card-top">
-          <div>
-            <h3>${escapeHtml(cat.label)}</h3>
-            <p>${escapeHtml(cat.desc)}</p>
-          </div>
-        </div>
         <div class="cat-svg-box">${CATEGORY_ICONS[cat.id] || ""}</div>
-        <div class="cat-card-bottom">
-          <span class="cat-count">${cat.model_count} MODELS</span>
-          <span class="round-arrow">↗</span>
-        </div>
+        <h3>${escapeHtml(cat.label)}</h3>
+        <p>${escapeHtml(cat.desc)}</p>
+        <span class="cat-count">${cat.model_count} models →</span>
       </button>`
     )
     .join("");
@@ -281,8 +332,8 @@ function renderCategoryCards(containerId, onClick) {
   });
 }
 
-function renderMenuCategoryStrip() {
-  renderCategoryCards("menu-category-strip", (catId) => {
+function renderHomeCategories() {
+  renderCategoryCards("home-category-grid", (catId) => {
     openGuidedWithCategory(catId);
   });
 }
@@ -315,16 +366,16 @@ function renderTrendingGrid() {
   const grid = $("trending-grid");
   grid.innerHTML = picked
     .map(
-      (m, i) => `
-      <div class="trend-card ${i === 0 ? "highlight" : ""}">
+      (m) => `
+      <div class="trend-card">
         <div class="trend-top">
           <span>${escapeHtml(m.brand)} · ${escapeHtml(m.category)}</span>
           <h4>${escapeHtml(m.display_name)}</h4>
         </div>
         <div class="trend-art">${CATEGORY_ICONS[m.category] || ""}</div>
         <div class="trend-foot">
-          <strong>₹ ${m.avg_selling_price.toFixed(2)}L</strong>
-          <button type="button" class="trend-btn" data-trend-model="${escapeHtml(m.name)}">Predict</button>
+          <strong>₹ ${m.avg_selling_price.toFixed(2)}L avg</strong>
+          <button type="button" class="btn btn-primary btn-sm" data-trend-model="${escapeHtml(m.name)}">Check Price</button>
         </div>
       </div>`
     )
@@ -343,31 +394,22 @@ function renderTrendingGrid() {
 }
 
 function renderHistory() {
-  const badge = $("menu-history-badge");
+  const sec = $("history-section");
   const list = $("history-list");
-  const clearBtn = $("clear-history-btn");
-  badge.textContent = `${state.history.length} Saved`;
-
-  if (state.history.length === 0) {
-    clearBtn.classList.add("hidden");
-    list.innerHTML = `<p class="empty-note">No valuations yet — pick a category or launch the Guided Menu to see saved results here.</p>`;
+  if (!state.user || state.history.length === 0) {
+    sec.classList.add("hidden");
     return;
   }
-
-  clearBtn.classList.remove("hidden");
+  sec.classList.remove("hidden");
   list.innerHTML = state.history
     .map(
       (h, i) => `
       <button type="button" class="history-item" data-history-idx="${i}">
         <div class="history-item-top">
-          <div>
-            <span class="mono-tag soft" style="padding:2px 6px;font-size:0.62rem;">${escapeHtml(h.brand)}</span>
-            <strong style="display:block;margin-top:4px;">${escapeHtml(h.car_name)}</strong>
-          </div>
+          <strong>${escapeHtml(h.car_name)}</strong>
           <span class="history-price">₹ ${Number(h.predicted_price).toFixed(2)}L</span>
         </div>
         <div class="history-meta">${h.inputs.Year} · ${escapeHtml(h.inputs.Fuel_Type)} · ${formatNumber(h.inputs.Kms_Driven)} km</div>
-        <div class="history-meta">Retained ${h.retention_pct}% · ${escapeHtml(h.timestamp)}</div>
       </button>`
     )
     .join("");
@@ -382,7 +424,7 @@ function renderHistory() {
 }
 
 // -------------------------------------------------------------------------
-// Predict Tab: Guided Wizard & Quick Form
+// Price Estimator: Guided Wizard & Quick Form
 // -------------------------------------------------------------------------
 function setPredictMode(mode) {
   state.predictMode = mode;
@@ -479,7 +521,7 @@ function renderWizardModels() {
 
   const grid = $("wizard-models");
   if (list.length === 0) {
-    grid.innerHTML = `<p class="empty-note">No models match "${escapeHtml(query)}".</p>`;
+    grid.innerHTML = `<p style="color:var(--muted);">No models match "${escapeHtml(query)}".</p>`;
     return;
   }
 
@@ -490,7 +532,7 @@ function renderWizardModels() {
         <button type="button" class="model-card ${selected ? "selected" : ""}" data-model-name="${escapeHtml(m.name)}">
           <div class="model-card-top">
             <span class="model-brand">${escapeHtml(m.brand)}</span>
-            <span class="model-count">${m.count}x</span>
+            <span class="model-count">${m.count} listings</span>
           </div>
           <h4>${escapeHtml(m.display_name)}</h4>
           <span class="model-meta">${m.min_year === m.max_year ? m.min_year : `${m.min_year}–${m.max_year}`} · ${escapeHtml(m.fuel_types.join("/"))}</span>
@@ -609,19 +651,19 @@ function renderReviewCard() {
   const ownerLabel = Number(state.spec.Owner) === 0 ? "1st Owner (0 prev)" : `${state.spec.Owner} prev owner(s)`;
 
   $("review-summary-card").innerHTML = `
-    <div class="review-tile wide"><span>VEHICLE MODEL</span><strong>${escapeHtml(meta ? `${meta.brand} ${meta.display_name}` : state.spec.Car_Name)}</strong></div>
-    <div class="review-tile"><span>CATEGORY</span><strong>${escapeHtml(meta ? meta.category : state.selectedCategory || "Vehicle")}</strong></div>
-    <div class="review-tile"><span>YEAR</span><strong>${escapeHtml(state.spec.Year)}</strong></div>
-    <div class="review-tile"><span>SHOWROOM PRICE</span><strong>₹ ${Number(state.spec.Present_Price).toFixed(2)}L</strong></div>
-    <div class="review-tile"><span>KMS DRIVEN</span><strong>${formatNumber(state.spec.Kms_Driven)} km</strong></div>
-    <div class="review-tile"><span>FUEL</span><strong>${escapeHtml(state.spec.Fuel_Type)}</strong></div>
-    <div class="review-tile"><span>TRANSMISSION</span><strong>${escapeHtml(state.spec.Transmission)}</strong></div>
-    <div class="review-tile"><span>SELLER</span><strong>${escapeHtml(state.spec.Seller_Type)}</strong></div>
-    <div class="review-tile"><span>OWNERSHIP</span><strong>${escapeHtml(ownerLabel)}</strong></div>
+    <div class="review-tile wide"><span>Vehicle Model</span><strong>${escapeHtml(meta ? `${meta.brand} ${meta.display_name}` : state.spec.Car_Name)}</strong></div>
+    <div class="review-tile"><span>Category</span><strong>${escapeHtml(meta ? meta.category : state.selectedCategory || "Vehicle")}</strong></div>
+    <div class="review-tile"><span>Year</span><strong>${escapeHtml(state.spec.Year)}</strong></div>
+    <div class="review-tile"><span>Showroom Price</span><strong>₹ ${Number(state.spec.Present_Price).toFixed(2)}L</strong></div>
+    <div class="review-tile"><span>Kms Driven</span><strong>${formatNumber(state.spec.Kms_Driven)} km</strong></div>
+    <div class="review-tile"><span>Fuel</span><strong>${escapeHtml(state.spec.Fuel_Type)}</strong></div>
+    <div class="review-tile"><span>Transmission</span><strong>${escapeHtml(state.spec.Transmission)}</strong></div>
+    <div class="review-tile"><span>Seller</span><strong>${escapeHtml(state.spec.Seller_Type)}</strong></div>
+    <div class="review-tile"><span>Ownership</span><strong>${escapeHtml(ownerLabel)}</strong></div>
     <div class="review-edit-row">
-      <button type="button" class="btn btn-dark-outline" data-review-edit="1">Change Category</button>
-      <button type="button" class="btn btn-dark-outline" data-review-edit="2">Change Model</button>
-      <button type="button" class="btn btn-dark-outline" data-review-edit="3">Adjust Specs</button>
+      <button type="button" class="btn btn-outline btn-sm" data-review-edit="1">Change Category</button>
+      <button type="button" class="btn btn-outline btn-sm" data-review-edit="2">Change Model</button>
+      <button type="button" class="btn btn-outline btn-sm" data-review-edit="3">Adjust Specs</button>
     </div>
   `;
 
@@ -661,8 +703,19 @@ function renderQuickForm() {
 }
 
 // -------------------------------------------------------------------------
-// Prediction & Result Rendering (Low-Power Smooth Transition)
+// Action-Gated Prediction (Prompts Login Only When Unlocking Valuation)
 // -------------------------------------------------------------------------
+async function requestValuation(payload) {
+  if (!state.user) {
+    openLoginModal(
+      "Sign in with your details to unlock your instant valuation report.",
+      () => runPrediction(payload)
+    );
+    return;
+  }
+  await runPrediction(payload);
+}
+
 async function runPrediction(payload) {
   const errBox = $("error-box");
   errBox.classList.add("hidden");
@@ -695,7 +748,7 @@ async function loadSpecsAndPredict(inputs, stayOnWizard = false) {
     goToStep(3);
   } else {
     goToStep(4);
-    await runPrediction(inputs);
+    await requestValuation(inputs);
   }
 }
 
@@ -703,17 +756,12 @@ function renderResult(data) {
   const panel = $("result-panel");
   panel.classList.remove("hidden");
 
-  $("res-watermark").textContent = data.car_name.toUpperCase().slice(0, 14);
   $("res-category-brand").textContent = `${data.category} · ${data.brand}`;
   $("res-car-name").textContent = data.car_name;
   $("res-spec-line").textContent = `${data.inputs.Year} · ${data.inputs.Fuel_Type} · ${data.inputs.Transmission} · ${data.inputs.Seller_Type} · ${formatNumber(data.inputs.Kms_Driven)} km`;
 
   $("price-value").textContent = Number(data.predicted_price).toFixed(2);
   $("price-full-inr").textContent = `${data.predicted_price_full} (approx.)`;
-
-  const arcLen = 282.74;
-  const pct = Math.max(8, Math.min(100, data.retention_pct || 50));
-  $("gauge-arc").style.strokeDashoffset = arcLen * (1 - pct / 100);
 
   $("range-text").textContent = `₹${data.low_price.toFixed(2)}L – ₹${data.high_price.toFixed(2)}L`;
   $("range-low").textContent = `Low ₹${data.low_price.toFixed(2)}L`;
@@ -745,7 +793,7 @@ function renderResult(data) {
       (m) => `
       <a class="market-card" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">
         <div><strong>${escapeHtml(m.name)}</strong><small>${escapeHtml(m.desc || "")}</small></div>
-        <span class="market-arrow">↗</span>
+        <span>↗</span>
       </a>`
     )
     .join("");
@@ -754,7 +802,7 @@ function renderResult(data) {
 }
 
 // -------------------------------------------------------------------------
-// Catalog & Insights
+// Browse Cars Card Grid & Insights
 // -------------------------------------------------------------------------
 function renderCatalog() {
   const q = ($("catalog-search").value || "").trim().toLowerCase();
@@ -778,31 +826,43 @@ function renderCatalog() {
   if (sortBy === "year-desc") rows.sort((a, b) => b.Year - a.Year);
   if (sortBy === "kms-asc") rows.sort((a, b) => a.Kms_Driven - b.Kms_Driven);
 
-  $("catalog-count").textContent = `${rows.length} of ${state.catalog.length} entries`;
-  const tbody = $("catalog-tbody");
+  $("catalog-count").textContent = `${rows.length} of ${state.catalog.length} vehicles`;
+  const grid = $("catalog-cards-grid");
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:24px;">No matching listings.</td></tr>`;
+    grid.innerHTML = `<p style="color:var(--muted);">No matching vehicles found.</p>`;
     return;
   }
 
-  tbody.innerHTML = rows
-    .slice(0, 120)
+  grid.innerHTML = rows
+    .slice(0, 60)
     .map(
       (r) => `
-      <tr>
-        <td><strong>${escapeHtml(r.display_name)}</strong><span class="tbl-brand">${escapeHtml(r.brand)}</span></td>
-        <td><span class="cat-tag">${escapeHtml(r.category)}</span></td>
-        <td>${r.Year}</td>
-        <td>${escapeHtml(r.Fuel_Type)} · ${escapeHtml(r.Transmission)}</td>
-        <td>${formatNumber(r.Kms_Driven)} km</td>
-        <td>₹${r.Present_Price.toFixed(2)}L</td>
-        <td class="tbl-price">₹${r.Selling_Price.toFixed(2)}L</td>
-        <td><button type="button" class="btn-outline-xs" data-cat-predict="${r.id}">Predict</button></td>
-      </tr>`
+      <div class="car-listing-card">
+        <div class="car-listing-top">
+          <div>
+            <span class="car-listing-brand">${escapeHtml(r.brand)} · ${escapeHtml(r.category)}</span>
+            <h3>${escapeHtml(r.display_name)}</h3>
+          </div>
+          <span class="badge-soft">${r.Year}</span>
+        </div>
+        <div class="car-listing-specs">
+          <span>${escapeHtml(r.Fuel_Type)}</span>
+          <span>${escapeHtml(r.Transmission)}</span>
+          <span>${formatNumber(r.Kms_Driven)} km</span>
+          <span>${escapeHtml(r.Seller_Type)}</span>
+        </div>
+        <div class="car-listing-foot">
+          <div class="car-listing-price">
+            <strong>₹ ${r.Selling_Price.toFixed(2)}L</strong>
+            <small>Showroom ₹${r.Present_Price.toFixed(2)}L</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-cat-predict="${r.id}">Check Fair Price</button>
+        </div>
+      </div>`
     )
     .join("");
 
-  tbody.querySelectorAll("[data-cat-predict]").forEach((btn) => {
+  grid.querySelectorAll("[data-cat-predict]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const row = state.catalog.find((i) => i.id === Number(btn.dataset.catPredict));
       if (!row) return;
@@ -829,10 +889,10 @@ function renderInsights() {
   const m = ins.metrics;
 
   $("insights-metrics-grid").innerHTML = `
-    <div class="spec-cell"><span>R² SCORE (ACCURACY)</span><strong>${(m["R2 Score"] * 100).toFixed(1)}%</strong><small>Raw: ${m["R2 Score"].toFixed(4)}</small></div>
-    <div class="spec-cell"><span>MAE (AVG ERROR)</span><strong>₹${m["MAE"].toFixed(2)}L</strong><small>Mean Absolute Error</small></div>
-    <div class="spec-cell"><span>RMSE</span><strong>₹${m["RMSE"].toFixed(2)}L</strong><small>Root Mean Sq. Error</small></div>
-    <div class="spec-cell"><span>MSE</span><strong>${m["MSE"].toFixed(3)}</strong><small>Mean Squared Error</small></div>
+    <div class="metric-tile"><span>R² Score (Accuracy)</span><strong>${(m["R2 Score"] * 100).toFixed(1)}%</strong><small>Raw: ${m["R2 Score"].toFixed(4)}</small></div>
+    <div class="metric-tile"><span>MAE (Avg Error)</span><strong>₹${m["MAE"].toFixed(2)}L</strong><small>Mean Absolute Error</small></div>
+    <div class="metric-tile"><span>RMSE</span><strong>₹${m["RMSE"].toFixed(2)}L</strong><small>Root Mean Sq. Error</small></div>
+    <div class="metric-tile"><span>MSE</span><strong>${m["MSE"].toFixed(3)}</strong><small>Mean Squared Error</small></div>
   `;
 
   const fi = ins.feature_importance || [];
@@ -871,26 +931,31 @@ function renderInsights() {
 // Events & Bootstrap
 // -------------------------------------------------------------------------
 function wireEvents() {
-  // Accent swatch buttons everywhere
-  document.querySelectorAll("[data-accent-pick]").forEach((btn) => {
-    btn.addEventListener("click", () => applyAccent(btn.dataset.accentPick));
-  });
-
-  // Welcome & Auth
-  $("welcome-enter-btn").addEventListener("click", () => enterApp("menu"));
-  $("welcome-logout-btn").addEventListener("click", handleLogout);
-  document.querySelectorAll("[data-enter-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => enterApp(btn.dataset.enterTab));
-  });
-
-  // Nav
+  // Nav & Auth
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.nav));
   });
-  $("user-chip-btn").addEventListener("click", showWelcomeScreen);
+  $("open-login-btn").addEventListener("click", () =>
+    openLoginModal("Sign in with your details to save valuations and unlock reports.", null)
+  );
+  $("login-close-btn").addEventListener("click", closeLoginModal);
+  $("user-chip-btn").addEventListener("click", showWelcomeModal);
   $("logout-btn").addEventListener("click", handleLogout);
+  $("welcome-enter-btn").addEventListener("click", dismissWelcomeModal);
+  $("welcome-logout-btn").addEventListener("click", () => {
+    handleLogout().then(() => openLoginModal("Sign in with another account.", null));
+  });
 
-  // Menu actions
+  // Global navbar search -> Browse Cars
+  $("global-search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = $("global-search-input").value.trim();
+    $("catalog-search").value = q;
+    switchTab("catalog");
+    if (state.catalog.length > 0) renderCatalog();
+  });
+
+  // Quick home actions
   document.querySelectorAll('[data-action="start-guided"]').forEach((btn) => {
     btn.addEventListener("click", () => {
       switchTab("predict");
@@ -904,9 +969,6 @@ function wireEvents() {
       setPredictMode("quick");
     });
   });
-  document.querySelectorAll('[data-action="scroll-history"]').forEach((btn) => {
-    btn.addEventListener("click", () => $("history-section").scrollIntoView({ behavior: "smooth" }));
-  });
   $("clear-history-btn").addEventListener("click", async () => {
     try {
       const data = await fetchJSON("/api/history/clear", { method: "POST" });
@@ -915,7 +977,7 @@ function wireEvents() {
     } catch (_) {}
   });
 
-  // Predict controls
+  // Estimator controls
   $("mode-guided-btn").addEventListener("click", () => setPredictMode("guided"));
   $("mode-quick-btn").addEventListener("click", () => setPredictMode("quick"));
   $("quick-switch-guided").addEventListener("click", () => setPredictMode("guided"));
@@ -960,10 +1022,10 @@ function wireEvents() {
   syncPair("spec-price", "spec-price-range", "Present_Price", true);
   syncPair("spec-kms", "spec-kms-range", "Kms_Driven", false);
 
-  $("wizard-predict-btn").addEventListener("click", () => runPrediction(state.spec));
+  $("wizard-predict-btn").addEventListener("click", () => requestValuation(state.spec));
   $("quick-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    runPrediction({
+    requestValuation({
       Car_Name: $("qf-Car_Name").value,
       Year: Number($("qf-Year").value),
       Present_Price: Number($("qf-Present_Price").value),
@@ -993,11 +1055,6 @@ function wireEvents() {
 }
 
 async function init() {
-  try {
-    applyAccent(localStorage.getItem("av_accent") || "lime");
-  } catch (_) {
-    applyAccent("lime");
-  }
   setupLogin();
   wireEvents();
   Promise.allSettled([loadOptions(), loadInsights()]);
@@ -1007,16 +1064,14 @@ async function init() {
     if (sess.authenticated && sess.user) {
       state.user = sess.user;
       state.history = sess.history || [];
-      renderUserUI();
-      if (sess.show_welcome) showWelcomeScreen();
-      else {
-        showScreen("view-app");
-        switchTab("menu");
-      }
-      return;
+      updateAuthHeader();
+      if (sess.show_welcome) showWelcomeModal();
+    } else {
+      updateAuthHeader();
     }
-  } catch (_) {}
-  showScreen("view-login");
+  } catch (_) {
+    updateAuthHeader();
+  }
 }
 
 init();
