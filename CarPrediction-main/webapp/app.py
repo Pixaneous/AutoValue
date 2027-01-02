@@ -55,15 +55,14 @@ METRICS_PATH = os.path.join(REPO_ROOT, "data", "metrics.pkl")
 FEATURE_IMP_PATH = os.path.join(REPO_ROOT, "data", "feature_importance.csv")
 
 # ---------------------------------------------------------------------------
-# Team details
+# Platform & creator details
 # ---------------------------------------------------------------------------
 TEAM_INFO = {
-    "project_name": "Used Car Price Prediction System",
+    "project_name": "AutoValuate — Used Vehicle Valuation Platform",
     "brand_name": "AutoValuate",
     "leader": {
         "name": "Rohit Kumar",
-        "roll": "2500460100151",
-        "role": "Leader (Operator)",
+        "role": "Founder & Lead Developer",
         "initials": "RK",
     },
 }
