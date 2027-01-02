@@ -6,7 +6,7 @@ Provides:
 - Menu-driven model metadata & dataset catalog APIs
 - Real ML predictions with RandomForest tree-spread confidence range & feature breakdown
 - Real model evaluation metrics & feature importances from training artifacts
-- Project team details (Leader/Operator & Co-Operators)
+- Project operator details (Leader/Operator)
 """
 
 import os
@@ -66,36 +66,6 @@ TEAM_INFO = {
         "role": "Leader (Operator)",
         "initials": "RK",
     },
-    "co_operators": [
-        {
-            "index": 1,
-            "name": "Rudraksha Sharma",
-            "roll": "2500460100154",
-            "role": "Co-Operator",
-            "initials": "RS",
-        },
-        {
-            "index": 2,
-            "name": "Riya Jain",
-            "roll": "2500460100148",
-            "role": "Co-Operator",
-            "initials": "RJ",
-        },
-        {
-            "index": 3,
-            "name": "Somil Gupta",
-            "roll": "2500460100188",
-            "role": "Co-Operator",
-            "initials": "SG",
-        },
-        {
-            "index": 4,
-            "name": "Yati Srivastava",
-            "roll": "2500460100209",
-            "role": "Co-Operator",
-            "initials": "YS",
-        },
-    ],
 }
 
 # ---------------------------------------------------------------------------
