@@ -4,9 +4,9 @@
    ========================================================================= */
 
 const CATEGORY_ICONS = {
-  "SUV & MUV": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 34L11 23L22 21L32 10H64L75 20L86 23L88 34Z"/><path d="M33 13V21M52 13V21M64 13L72 20"/><circle cx="26" cy="35" r="7" fill="#fff"/><circle cx="71" cy="35" r="7" fill="#fff"/></svg>`,
-  "Sedan": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 34L9 26L23 23L35 12H60L72 23L88 26L90 34Z"/><path d="M47 14V23"/><circle cx="25" cy="35" r="7" fill="#fff"/><circle cx="72" cy="35" r="7" fill="#fff"/></svg>`,
-  "Hatchback": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M14 34L16 17L26 12H55L69 22L83 25L84 34Z"/><path d="M42 13V23"/><circle cx="29" cy="35" r="7" fill="#fff"/><circle cx="69" cy="35" r="7" fill="#fff"/></svg>`,
+  "SUV & MUV": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 34L11 23L22 21L32 10H64L75 20L86 23L88 34Z"/><path d="M33 13V21M52 13V21M64 13L72 20"/><circle cx="26" cy="35" r="7" fill="var(--surface)"/><circle cx="71" cy="35" r="7" fill="var(--surface)"/></svg>`,
+  "Sedan": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 34L9 26L23 23L35 12H60L72 23L88 26L90 34Z"/><path d="M47 14V23"/><circle cx="25" cy="35" r="7" fill="var(--surface)"/><circle cx="72" cy="35" r="7" fill="var(--surface)"/></svg>`,
+  "Hatchback": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M14 34L16 17L26 12H55L69 22L83 25L84 34Z"/><path d="M42 13V23"/><circle cx="29" cy="35" r="7" fill="var(--surface)"/><circle cx="69" cy="35" r="7" fill="var(--surface)"/></svg>`,
   "Two-Wheeler": `<svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="23" cy="34" r="9"/><circle cx="73" cy="34" r="9"/><path d="M23 34L38 18H56L66 25L73 34"/><path d="M56 18L62 10H70"/><path d="M32 34H53L60 23"/></svg>`,
 };
 
@@ -47,6 +47,21 @@ function escapeHtml(str) {
 
 function formatNumber(n) {
   return Number(n || 0).toLocaleString("en-IN");
+}
+
+function applyTheme(theme) {
+  const mode = theme === "dark" ? "dark" : "light";
+  if (mode === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+  document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.themePick === mode);
+  });
+  try {
+    localStorage.setItem("av_theme", mode);
+  } catch (_) {}
 }
 
 function switchTab(tabName) {
@@ -931,6 +946,11 @@ function renderInsights() {
 // Events & Bootstrap
 // -------------------------------------------------------------------------
 function wireEvents() {
+  // Theme menu
+  document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themePick));
+  });
+
   // Nav & Auth
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.nav));
@@ -1055,6 +1075,11 @@ function wireEvents() {
 }
 
 async function init() {
+  try {
+    applyTheme(localStorage.getItem("av_theme") || "light");
+  } catch (_) {
+    applyTheme("light");
+  }
   setupLogin();
   wireEvents();
   Promise.allSettled([loadOptions(), loadInsights()]);

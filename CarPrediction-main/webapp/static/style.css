@@ -33,6 +33,66 @@
   --r-lg: 18px;
 }
 
+html[data-theme="dark"] {
+  --bg: #0d0f13;
+  --surface: #15181e;
+  --surface-2: #1e222a;
+  --border: #2a2f3a;
+
+  --red: #dc2626;
+  --red-hover: #b91c1c;
+  --red-soft: rgba(220, 38, 38, 0.16);
+  --charcoal: #f3f4f6;
+  --grey: #6b7280;
+
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --faint: #6b7280;
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.15);
+  --danger: #fca5a5;
+  --danger-bg: rgba(185, 28, 28, 0.25);
+}
+
+html[data-theme="dark"] .logo-ink { stroke: #f3f4f6; }
+html[data-theme="dark"] .logo-ink-fill { fill: #f3f4f6; }
+html[data-theme="dark"] .btn-dark { background: #f3f4f6; color: #111317; }
+html[data-theme="dark"] .btn-dark:hover:not(:disabled) { background: #e5e7eb; }
+html[data-theme="dark"] .mode-btn.active,
+html[data-theme="dark"] .filter-pill.active,
+html[data-theme="dark"] .opt-pill.active,
+html[data-theme="dark"] .step-item.done .step-num { background: var(--red); border-color: var(--red); color: #ffffff; }
+html[data-theme="dark"] .badge-soft.red { border-color: rgba(220, 38, 38, 0.4); color: #fca5a5; }
+html[data-theme="dark"] .price-full { color: #e5e7eb; }
+html[data-theme="dark"] .compare-note { color: #e5e7eb; }
+html[data-theme="dark"] .about-logo-box { background: var(--surface-2); border: 1px solid var(--border); }
+
+.about-logo-box { background: #ffffff; border: 1px solid var(--border); }
+
+.theme-menu {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+}
+.theme-opt {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.theme-opt.active {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
