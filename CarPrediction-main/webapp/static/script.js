@@ -383,14 +383,16 @@ function renderTrendingGrid() {
     .map(
       (m) => `
       <div class="trend-card">
-        <div class="trend-top">
-          <span>${escapeHtml(m.brand)} · ${escapeHtml(m.category)}</span>
-          <h4>${escapeHtml(m.display_name)}</h4>
+        <div class="trend-stage">
+          <div class="trend-top">
+            <span>${escapeHtml(m.brand)} · ${escapeHtml(m.category)}</span>
+            <h4>${escapeHtml(m.display_name)}</h4>
+          </div>
+          <div class="trend-art">${CATEGORY_ICONS[m.category] || ""}</div>
         </div>
-        <div class="trend-art">${CATEGORY_ICONS[m.category] || ""}</div>
         <div class="trend-foot">
           <strong>₹ ${m.avg_selling_price.toFixed(2)}L avg</strong>
-          <button type="button" class="btn btn-primary btn-sm" data-trend-model="${escapeHtml(m.name)}">Check Price</button>
+          <button type="button" class="btn btn-primary btn-sm" data-trend-model="${escapeHtml(m.name)}">Check Price <span class="btn-arrow">→</span></button>
         </div>
       </div>`
     )
@@ -767,6 +769,19 @@ async function loadSpecsAndPredict(inputs, stayOnWizard = false) {
   }
 }
 
+function animatePrice(target) {
+  const el = $("price-value");
+  const t0 = performance.now();
+  const dur = 680;
+  function tick(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (target * eased).toFixed(2);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 function renderResult(data) {
   const panel = $("result-panel");
   panel.classList.remove("hidden");
@@ -775,8 +790,20 @@ function renderResult(data) {
   $("res-car-name").textContent = data.car_name;
   $("res-spec-line").textContent = `${data.inputs.Year} · ${data.inputs.Fuel_Type} · ${data.inputs.Transmission} · ${data.inputs.Seller_Type} · ${formatNumber(data.inputs.Kms_Driven)} km`;
 
-  $("price-value").textContent = Number(data.predicted_price).toFixed(2);
+  animatePrice(Number(data.predicted_price));
   $("price-full-inr").textContent = `${data.predicted_price_full} (approx.)`;
+
+  const arc = $("res-gauge-arc");
+  if (arc) {
+    const arcLen = 276.46;
+    const pct = Math.max(8, Math.min(100, data.retention_pct || 50));
+    arc.style.strokeDashoffset = arcLen;
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        arc.style.strokeDashoffset = arcLen * (1 - pct / 100);
+      }, 40);
+    });
+  }
 
   $("range-text").textContent = `₹${data.low_price.toFixed(2)}L – ₹${data.high_price.toFixed(2)}L`;
   $("range-low").textContent = `Low ₹${data.low_price.toFixed(2)}L`;
@@ -853,25 +880,27 @@ function renderCatalog() {
     .map(
       (r) => `
       <div class="car-listing-card">
-        <div class="car-listing-top">
+        <div class="car-listing-banner">
           <div>
             <span class="car-listing-brand">${escapeHtml(r.brand)} · ${escapeHtml(r.category)}</span>
             <h3>${escapeHtml(r.display_name)}</h3>
           </div>
-          <span class="badge-soft">${r.Year}</span>
+          ${CATEGORY_ICONS[r.category] || ""}
         </div>
-        <div class="car-listing-specs">
-          <span>${escapeHtml(r.Fuel_Type)}</span>
-          <span>${escapeHtml(r.Transmission)}</span>
-          <span>${formatNumber(r.Kms_Driven)} km</span>
-          <span>${escapeHtml(r.Seller_Type)}</span>
-        </div>
-        <div class="car-listing-foot">
-          <div class="car-listing-price">
-            <strong>₹ ${r.Selling_Price.toFixed(2)}L</strong>
-            <small>Showroom ₹${r.Present_Price.toFixed(2)}L</small>
+        <div class="car-listing-body">
+          <div class="car-listing-specs">
+            <span>${r.Year}</span>
+            <span>${escapeHtml(r.Fuel_Type)}</span>
+            <span>${escapeHtml(r.Transmission)}</span>
+            <span>${formatNumber(r.Kms_Driven)} km</span>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-cat-predict="${r.id}">Check Fair Price</button>
+          <div class="car-listing-foot">
+            <div class="car-listing-price">
+              <strong>₹ ${r.Selling_Price.toFixed(2)}L</strong>
+              <small>Showroom ₹${r.Present_Price.toFixed(2)}L</small>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-cat-predict="${r.id}">Check Price <span class="btn-arrow">→</span></button>
+          </div>
         </div>
       </div>`
     )

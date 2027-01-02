@@ -120,9 +120,11 @@ code {
 }
 
 /* -------------------------------------------------------------------------
-   Buttons & Badges
+   Car-Themed Buttons & Animations
    ------------------------------------------------------------------------- */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -132,30 +134,89 @@ code {
   padding: 10px 18px;
   font-family: var(--font);
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+  transition: background 150ms ease, border-color 150ms ease, transform 140ms ease, box-shadow 180ms ease;
 }
-.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: skewX(-20deg);
+  transition: left 420ms ease;
+  pointer-events: none;
+}
+.btn:hover:not(:disabled)::after {
+  left: 140%;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-sm { padding: 7px 14px; font-size: 0.84rem; border-radius: 8px; }
 .btn-lg { padding: 13px 24px; font-size: 0.98rem; }
 .btn-full { width: 100%; }
 
-.btn-primary { background: var(--red); color: #ffffff; }
-.btn-primary:hover:not(:disabled) { background: var(--red-hover); }
+.btn-primary {
+  background: linear-gradient(135deg, #c8101a, var(--red));
+  color: #ffffff;
+  border-bottom: 3px solid #78050b;
+  box-shadow: 0 6px 18px rgba(179, 11, 20, 0.22);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #df1621, #9e0911);
+  box-shadow: 0 10px 24px rgba(179, 11, 20, 0.34);
+}
 
-.btn-dark { background: var(--charcoal); color: #ffffff; }
+.btn-dark {
+  background: linear-gradient(135deg, #272a30, var(--charcoal));
+  color: #ffffff;
+  border-bottom: 3px solid #090a0c;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
 .btn-dark:hover:not(:disabled) { background: #0e1013; }
 
 .btn-outline {
   background: var(--surface);
   border-color: var(--border);
+  border-bottom: 2px solid var(--border);
   color: var(--text);
 }
-.btn-outline:hover:not(:disabled) { border-color: var(--charcoal); background: var(--surface-2); }
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.btn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #fde047;
+  animation: ignitionPulse 1.8s infinite;
+}
+.btn-arrow {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+.btn:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
+}
+
+@keyframes ignitionPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.8); }
+}
 
 .text-link {
   background: none;
@@ -416,6 +477,71 @@ code {
 .hero-trust strong { color: var(--text); }
 .hero-trust .sep { color: var(--border); }
 
+.hero-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-car-stage {
+  position: relative;
+  background: linear-gradient(135deg, #16181d, #22262f);
+  border: 1px solid #2e333e;
+  border-radius: var(--r);
+  padding: 12px 16px 6px;
+  overflow: hidden;
+}
+
+.road-lines {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.road-lines span {
+  width: 38px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  animation: roadDash 1.1s linear infinite;
+}
+@keyframes roadDash {
+  from { transform: translateX(40px); opacity: 0.1; }
+  50% { opacity: 0.45; }
+  to { transform: translateX(-60px); opacity: 0.1; }
+}
+
+.hero-cruiser-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.car-chassis {
+  animation: cruiseBounce 1.4s ease-in-out infinite;
+}
+@keyframes cruiseBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.wheel-spin {
+  animation: spinWheel 0.9s linear infinite;
+}
+@keyframes spinWheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.beam-cone {
+  fill: rgba(251, 191, 36, 0.22);
+  animation: beamGlow 2.4s ease-in-out infinite;
+}
+@keyframes beamGlow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
 .hero-widget {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -462,8 +588,11 @@ code {
 }
 
 .cat-card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1.5px solid var(--border);
+  border-top: 4px solid var(--charcoal);
   border-radius: var(--r);
   padding: 18px;
   text-align: left;
@@ -473,11 +602,17 @@ code {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color 140ms ease, transform 140ms ease;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
-.cat-card:hover { border-color: var(--red); transform: translateY(-2px); }
-.cat-card.selected { border-color: var(--red); background: var(--red-soft); }
-.cat-svg-box { color: var(--charcoal); height: 42px; display: flex; align-items: center; }
+.cat-card:hover {
+  border-color: var(--red);
+  border-top-color: var(--red);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+}
+.cat-card.selected { border-color: var(--red); border-top-color: var(--red); background: var(--red-soft); }
+.cat-svg-box { color: var(--charcoal); height: 42px; display: flex; align-items: center; transition: transform 220ms ease; }
+.cat-card:hover .cat-svg-box { transform: translateX(8px); color: var(--red); }
 .cat-svg-box svg { width: 78px; height: 40px; }
 .cat-card.selected .cat-svg-box { color: var(--red); }
 .cat-card h3 { font-size: 1.05rem; font-weight: 700; }
@@ -495,21 +630,31 @@ code {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 18px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
-.trend-top span { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-.trend-top h4 { font-size: 1.06rem; margin-top: 2px; }
-.trend-art { color: var(--charcoal); padding: 4px 0; }
+.trend-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--red);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.09);
+}
+.trend-stage {
+  background: linear-gradient(145deg, #16181d, #22262f);
+  color: #ffffff;
+  padding: 16px 16px 12px;
+}
+.trend-top span { font-size: 0.7rem; font-weight: 700; color: #f87171; text-transform: uppercase; letter-spacing: 0.05em; }
+.trend-top h4 { font-size: 1.08rem; margin-top: 2px; color: #ffffff; }
+.trend-art { color: #e5e7eb; padding: 8px 0 2px; transition: transform 220ms ease; }
+.trend-card:hover .trend-art { transform: translateX(6px) scale(1.04); }
 .trend-art svg { width: 100%; max-width: 130px; height: 48px; display: block; margin: 0 auto; }
 .trend-foot {
+  padding: 13px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
 }
 .trend-foot strong { font-size: 1rem; color: var(--text); }
 
@@ -800,10 +945,21 @@ code {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 22px;
+  padding: 20px 22px;
+  text-align: center;
+}
+.res-gauge-svg {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  display: block;
+  margin: 0 auto -12px;
+}
+#res-gauge-arc {
+  transition: stroke-dashoffset 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .price-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-.price-main { display: flex; align-items: baseline; gap: 6px; font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 800; color: var(--red); margin: 4px 0; }
+.price-main { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 800; color: var(--red); margin: 4px 0; }
 .price-main .curr, .price-main .unit { font-size: 0.45em; color: var(--muted); }
 .price-full { font-size: 0.88rem; font-weight: 600; color: var(--charcoal); }
 .compare-note {
@@ -880,14 +1036,45 @@ code {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.car-listing-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+}
+.car-listing-banner {
+  background: linear-gradient(135deg, #16181d, #232730);
+  color: #ffffff;
+  padding: 14px 16px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.car-listing-banner svg {
+  width: 68px;
+  height: 34px;
+  color: #e5e7eb;
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+.car-listing-card:hover .car-listing-banner svg {
+  transform: translateX(5px);
+}
+.car-listing-body {
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
 }
 .car-listing-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.car-listing-brand { font-size: 0.72rem; font-weight: 700; color: var(--red); text-transform: uppercase; }
-.car-listing-card h3 { font-size: 1.08rem; }
+.car-listing-brand { font-size: 0.72rem; font-weight: 700; color: #f87171; text-transform: uppercase; }
+.car-listing-card h3 { font-size: 1.06rem; color: #ffffff; margin-top: 2px; }
 .car-listing-specs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; color: var(--muted); }
 .car-listing-specs span { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
 .car-listing-foot {
