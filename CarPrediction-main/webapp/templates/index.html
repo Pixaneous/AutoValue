@@ -471,7 +471,7 @@
       </section>
 
       <!-- ---------------------------------------------------------------
-           TAB: ABOUT & PROJECT OPERATOR
+           TAB: ABOUT AUTOVALUATE (PROFESSIONAL PLATFORM OVERVIEW)
            --------------------------------------------------------------- -->
       <section id="tab-about" class="tab-panel hidden">
         <div class="page-head">
@@ -479,38 +479,70 @@
             <button type="button" class="back-link" data-nav="home">← Back to Home</button>
             <h1>About AutoValuate</h1>
           </div>
-          <span class="badge-soft">B.Tech CSE Mini Project</span>
+          <span class="badge-soft red">Vehicle Valuation Platform</span>
         </div>
 
-        <!-- Leader Card -->
+        <!-- Platform Mission Card -->
+        <div class="card-panel leader-card" style="margin-bottom:18px;">
+          <div class="leader-avatar" style="background:var(--red);">AV</div>
+          <div class="leader-info">
+            <span class="role-badge leader">Our Mission</span>
+            <h2>Fair, transparent pricing for every used vehicle.</h2>
+            <p style="margin-top:6px;max-width:68ch;">
+              Buying or selling a pre-owned car or two-wheeler shouldn't rely on guesswork. AutoValuate combines real market data with ensemble machine learning to give buyers, sellers, and dealers an instant, unbiased fair market valuation in seconds.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Pillars -->
+        <div class="steps-3-grid" style="margin-bottom:18px;">
+          <div class="info-tile">
+            <span class="tile-num">01 · PRECISION</span>
+            <h3>Data-Backed Valuation</h3>
+            <p>Powered by a tuned Random Forest ensemble trained across 98 vehicle models, factoring in showroom price, age, mileage, fuel, transmission, and ownership history.</p>
+          </div>
+          <div class="info-tile">
+            <span class="tile-num">02 · TRANSPARENCY</span>
+            <h3>Fair Market Range</h3>
+            <p>Instead of a single opaque number, AutoValuate reports a realistic price band alongside estimated depreciation and value retention.</p>
+          </div>
+          <div class="info-tile">
+            <span class="tile-num">03 · MARKETPLACE</span>
+            <h3>Live Market Comparison</h3>
+            <p>Compare your valuation directly against active listings on CarDekho, Cars24, Spinny, OLX, and BikeDekho in one click.</p>
+          </div>
+        </div>
+
+        <!-- Creator & Lead Developer -->
         <div class="card-panel leader-card">
           <div class="leader-avatar">RK</div>
           <div class="leader-info">
-            <span class="role-badge leader">Leader (Operator)</span>
+            <span class="role-badge leader">Founder &amp; Lead Developer</span>
             <h2>Rohit Kumar</h2>
-            <p>ID / Roll No: <strong>2500460100151</strong></p>
+            <p>Creator of AutoValuate — architected the end-to-end machine learning valuation engine, feature engineering pipeline, and web platform.</p>
           </div>
         </div>
 
         <div class="insights-grid about-bottom">
           <div class="card-panel insight-box">
-            <h3>ML Pipeline</h3>
-            <p class="box-sub">End-to-end modular Python workflow (<code>main.py</code>).</p>
+            <h3>Valuation Architecture</h3>
+            <p class="box-sub">How every estimate is computed in real time.</p>
             <ol class="pipeline-list">
-              <li><span>01</span> Data loading &amp; EDA (<code>load.py</code>, <code>EDA.py</code>)</li>
-              <li><span>02</span> Feature engineering (<code>feature_eng.py</code>)</li>
-              <li><span>03</span> Label &amp; one-hot encoding (<code>Encoding.py</code>)</li>
-              <li><span>04</span> 80/20 train-test split (<code>split.py</code>)</li>
-              <li><span>05</span> Random Forest &amp; GridSearchCV tuning (<code>model.py</code>, <code>tuning.py</code>)</li>
-              <li><span>06</span> Evaluation &amp; feature importance (<code>evaluate.py</code>, <code>feature_imp.py</code>)</li>
+              <li><span>01</span> Market data ingestion &amp; exploratory validation</li>
+              <li><span>02</span> Dynamic feature engineering (vehicle age, annual usage, mileage tier)</li>
+              <li><span>03</span> Automated categorical &amp; model encoding</li>
+              <li><span>04</span> Cross-validated 80/20 split &amp; hyperparameter tuning</li>
+              <li><span>05</span> 50-tree Random Forest inference with IQR range estimation</li>
+              <li><span>06</span> Real-time REST API serving &amp; session-backed user reports</li>
             </ol>
           </div>
           <div class="card-panel insight-box">
-            <h3>Technology Stack</h3>
-            <p class="box-sub">Lightweight, fast, and production-ready.</p>
+            <h3>Platform Stack</h3>
+            <p class="box-sub">Built for speed, reliability, and low-power responsiveness.</p>
             <div class="tech-pills">
               <span>Python 3</span>
               <span>Flask</span>
+              <span>Gunicorn</span>
               <span>scikit-learn</span>
               <span>RandomForestRegressor</span>
               <span>pandas</span>
@@ -526,8 +558,8 @@
 
     <footer class="app-footer">
       <div class="footer-inner">
-        <span><strong>AutoValuate</strong> — Used Car Price Prediction System</span>
-        <span>Leader: Rohit Kumar (2500460100151) · <button type="button" class="footer-link" data-nav="about">About Project</button></span>
+        <span><strong>AutoValuate</strong> — Used Vehicle Valuation Platform</span>
+        <span>Built by <strong>Rohit Kumar</strong> · <button type="button" class="footer-link" data-nav="about">About Us</button></span>
       </div>
     </footer>
   </div>
@@ -596,7 +628,7 @@
               <button type="button" class="purpose-pill active" data-value="Buying a Car">Buying a Car</button>
               <button type="button" class="purpose-pill" data-value="Selling a Car">Selling a Car</button>
               <button type="button" class="purpose-pill" data-value="Price Research">Price Research</button>
-              <button type="button" class="purpose-pill" data-value="Project Review">Project Review</button>
+              <button type="button" class="purpose-pill" data-value="Dealer / Trade-In">Dealer / Trade-In</button>
             </div>
             <input type="hidden" id="login-purpose" name="purpose" value="Buying a Car">
           </div>
