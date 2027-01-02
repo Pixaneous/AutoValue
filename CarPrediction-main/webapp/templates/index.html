@@ -77,7 +77,11 @@
                 Select your vehicle through a simple step-by-step menu, customize year and mileage, and get an instant resale valuation backed by our Random Forest model.
               </p>
               <div class="hero-actions">
-                <button type="button" class="btn btn-primary btn-lg" data-action="start-guided">Check Fair Price →</button>
+                <button type="button" class="btn btn-primary btn-lg btn-ignition" data-action="start-guided">
+                  <span class="btn-dot" aria-hidden="true"></span>
+                  <span>Check Fair Price</span>
+                  <span class="btn-arrow">→</span>
+                </button>
                 <button type="button" class="btn btn-outline btn-lg" data-nav="catalog">Browse All Vehicles</button>
               </div>
               <div class="hero-trust">
@@ -89,26 +93,63 @@
               </div>
             </div>
 
-            <!-- Quick Selector Card right in Hero (like Cars24 / CarDekho) -->
-            <div class="hero-widget">
-              <h3>Quick Vehicle Selector</h3>
-              <p>Pick a category or jump straight to a model</p>
-              <div class="widget-field">
-                <label for="hero-cat-select">Vehicle Type</label>
-                <select id="hero-cat-select">
-                  <option value="ALL">All Categories</option>
-                  <option value="SUV &amp; MUV">SUVs &amp; MUVs</option>
-                  <option value="Sedan">Sedans</option>
-                  <option value="Hatchback">Hatchbacks</option>
-                  <option value="Two-Wheeler">Two-Wheelers</option>
-                </select>
+            <div class="hero-right-stack">
+              <!-- Animated Automotive Hero Graphic -->
+              <div class="hero-car-stage" aria-hidden="true">
+                <div class="road-lines"><span></span><span></span><span></span></div>
+                <svg viewBox="0 0 380 140" class="hero-cruiser-svg" fill="none">
+                  <ellipse cx="190" cy="122" rx="142" ry="7" fill="rgba(0,0,0,0.16)"/>
+                  <!-- Headlight beam -->
+                  <path d="M326 82 L378 66 L378 104 L326 94 Z" class="beam-cone"/>
+                  <!-- Car body -->
+                  <g class="car-chassis">
+                    <path d="M34 104 L42 74 C48 64 70 60 98 57 L142 32 C170 27 224 27 256 34 L296 58 L334 65 C342 68 346 80 344 104 Z" fill="#1c1e22" stroke="#374151" stroke-width="2"/>
+                    <path d="M148 36 L248 37 L280 58 L122 58 Z" fill="#e5e7eb"/>
+                    <path d="M200 36 V58" stroke="#1c1e22" stroke-width="3"/>
+                    <!-- Racing stripe -->
+                    <path d="M54 84 L336 78" stroke="#b30b14" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Headlight & tail -->
+                    <path d="M328 73 L342 78" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M38 82 L50 80" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <!-- Spinning Wheels -->
+                  <g class="wheel-spin" style="transform-origin:104px 104px;">
+                    <circle cx="104" cy="104" r="19" fill="#111317" stroke="#c4c7cc" stroke-width="3"/>
+                    <circle cx="104" cy="104" r="8" fill="none" stroke="#b30b14" stroke-width="2.5"/>
+                    <path d="M104 90 V118 M90 104 H118" stroke="#9ca3af" stroke-width="1.8"/>
+                  </g>
+                  <g class="wheel-spin" style="transform-origin:280px 104px;">
+                    <circle cx="280" cy="104" r="19" fill="#111317" stroke="#c4c7cc" stroke-width="3"/>
+                    <circle cx="280" cy="104" r="8" fill="none" stroke="#b30b14" stroke-width="2.5"/>
+                    <path d="M280 90 V118 M266 104 H294" stroke="#9ca3af" stroke-width="1.8"/>
+                  </g>
+                </svg>
               </div>
-              <div class="widget-field">
-                <label for="hero-model-select">Select Model</label>
-                <select id="hero-model-select"></select>
+
+              <!-- Quick Selector Card right in Hero -->
+              <div class="hero-widget">
+                <h3>Quick Vehicle Selector</h3>
+                <p>Pick a category or jump straight to a model</p>
+                <div class="widget-field">
+                  <label for="hero-cat-select">Vehicle Type</label>
+                  <select id="hero-cat-select">
+                    <option value="ALL">All Categories</option>
+                    <option value="SUV &amp; MUV">SUVs &amp; MUVs</option>
+                    <option value="Sedan">Sedans</option>
+                    <option value="Hatchback">Hatchbacks</option>
+                    <option value="Two-Wheeler">Two-Wheelers</option>
+                  </select>
+                </div>
+                <div class="widget-field">
+                  <label for="hero-model-select">Select Model</label>
+                  <select id="hero-model-select"></select>
+                </div>
+                <button type="button" class="btn btn-dark btn-full btn-ignition" id="hero-quick-go">
+                  <span>Continue with Specs</span>
+                  <span class="btn-arrow">→</span>
+                </button>
+                <button type="button" class="text-link" data-action="start-quick">Or use direct 8-field form</button>
               </div>
-              <button type="button" class="btn btn-dark btn-full" id="hero-quick-go">Continue with Specs →</button>
-              <button type="button" class="text-link" data-action="start-quick">Or use direct 8-field form</button>
             </div>
           </div>
         </div>
@@ -362,6 +403,10 @@
 
           <div class="result-hero">
             <div class="price-box">
+              <svg viewBox="0 0 220 118" class="res-gauge-svg" aria-hidden="true">
+                <path d="M 22 104 A 88 88 0 0 1 198 104" fill="none" stroke="var(--border)" stroke-width="14" stroke-linecap="round"/>
+                <path id="res-gauge-arc" d="M 22 104 A 88 88 0 0 1 198 104" fill="none" stroke="var(--red)" stroke-width="14" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+              </svg>
               <span class="price-lbl">Estimated Fair Market Price</span>
               <div class="price-main">
                 <span class="curr">₹</span>
