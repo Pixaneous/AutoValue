@@ -17,9 +17,9 @@
       <div class="topbar-inner">
         <button type="button" class="brand" data-nav="home" aria-label="AutoValuate Home">
           <svg viewBox="0 0 120 120" width="32" height="32" fill="none" aria-hidden="true">
-            <path d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="logo-ink" d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M42 48 L60 22 L78 48" stroke="#b30b14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="60" cy="57" r="6.5" fill="#14161a"/>
+            <circle class="logo-ink-fill" cx="60" cy="57" r="6.5" fill="#14161a"/>
           </svg>
           <span class="brand-name">Auto<strong>Valuate</strong></span>
         </button>
@@ -38,6 +38,10 @@
         </nav>
 
         <div class="topbar-auth">
+          <div class="theme-menu" role="group" aria-label="Appearance theme">
+            <button type="button" class="theme-opt active" data-theme-pick="light" title="Light mode">Light</button>
+            <button type="button" class="theme-opt" data-theme-pick="dark" title="Dark mode">Dark</button>
+          </div>
           <button type="button" class="btn btn-primary btn-sm" id="open-login-btn">Sign In</button>
           <div id="auth-user-box" class="auth-user-box hidden">
             <button type="button" class="user-chip" id="user-chip-btn" title="View welcome summary">
@@ -487,11 +491,11 @@
 
         <!-- Platform Mission Card -->
         <div class="card-panel leader-card" style="margin-bottom:18px;">
-          <div class="leader-avatar" style="background:#ffffff;border:1px solid var(--border);">
+          <div class="leader-avatar about-logo-box">
             <svg viewBox="0 0 120 120" width="42" height="42" fill="none" aria-hidden="true">
-              <path d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="logo-ink" d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M42 48 L60 22 L78 48" stroke="#b30b14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="60" cy="57" r="6.5" fill="#14161a"/>
+              <circle class="logo-ink-fill" cx="60" cy="57" r="6.5" fill="#14161a"/>
             </svg>
           </div>
           <div class="leader-info">
