@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AutoValuate — Used Car &amp; Bike Price Prediction</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -15,9 +16,11 @@
     <header class="topbar">
       <div class="topbar-inner">
         <button type="button" class="brand" data-nav="home" aria-label="AutoValuate Home">
-          <span class="brand-stripes" aria-hidden="true">
-            <i class="s-grey"></i><i class="s-red"></i><i class="s-char"></i>
-          </span>
+          <svg viewBox="0 0 120 120" width="32" height="32" fill="none" aria-hidden="true">
+            <path d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 48 L60 22 L78 48" stroke="#b30b14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="60" cy="57" r="6.5" fill="#14161a"/>
+          </svg>
           <span class="brand-name">Auto<strong>Valuate</strong></span>
         </button>
 
@@ -484,7 +487,13 @@
 
         <!-- Platform Mission Card -->
         <div class="card-panel leader-card" style="margin-bottom:18px;">
-          <div class="leader-avatar" style="background:var(--red);">AV</div>
+          <div class="leader-avatar" style="background:#ffffff;border:1px solid var(--border);">
+            <svg viewBox="0 0 120 120" width="42" height="42" fill="none" aria-hidden="true">
+              <path d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#14161a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42 48 L60 22 L78 48" stroke="#b30b14" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="60" cy="57" r="6.5" fill="#14161a"/>
+            </svg>
+          </div>
           <div class="leader-info">
             <span class="role-badge leader">Our Mission</span>
             <h2>Fair, transparent pricing for every used vehicle.</h2>
@@ -580,7 +589,14 @@
         </div>
         <div class="diag-copy">
           <span class="diag-kicker">USED CAR VALUATION</span>
-          <h2 class="diag-title">AutoValuate</h2>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <svg viewBox="0 0 120 120" width="32" height="32" fill="none" aria-hidden="true">
+              <path d="M22 30 L52 88 C56 95 64 95 68 88 L98 30" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42 48 L60 22 L78 48" stroke="#ef4444" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="60" cy="57" r="6.5" fill="#ffffff"/>
+            </svg>
+            <h2 class="diag-title" style="margin:0;">AutoValuate</h2>
+          </div>
           <p id="login-context-msg">Sign in with your details to unlock your instant valuation report and save your checks.</p>
           <ul class="diag-points">
             <li>Instant Random Forest price &amp; fair range</li>
